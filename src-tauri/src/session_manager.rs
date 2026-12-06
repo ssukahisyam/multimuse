@@ -35,7 +35,7 @@ use tokio::sync::Mutex;
 use url::Url;
 use uuid::Uuid;
 
-pub const APP_TITLE: &str = "叠号";
+pub const APP_TITLE: &str = "MultiMuse";
 const MAX_GROUP_MEMBERS: usize = 30;
 const REVIEW_INLINE_CHAR_LIMIT: usize = 1200;
 const REVIEW_FALLBACK_CHAR_LIMIT: usize = 4500;
@@ -5122,9 +5122,9 @@ impl SessionManager {
     let trimmed = collapsed.trim();
     if trimmed.is_empty() {
       return if has_media {
-        "[收到图片/附件回复]".to_string()
+        "[Menerima gambar/lampiran]".to_string()
       } else {
-        "收到新回复".to_string()
+        "Menerima balasan baru".to_string()
       };
     }
     let mut chars = trimmed.chars();
@@ -5366,8 +5366,8 @@ impl SessionManager {
     }
     let payload = AiReplyNotificationPayload {
       kind: "test".to_string(),
-      title: "叠号 · 通知测试".to_string(),
-      body: "AI 回复通知已启用".to_string(),
+      title: "MultiMuse · Tes Notifikasi".to_string(),
+      body: "Notifikasi balasan AI telah aktif".to_string(),
       provider_id: None,
       account_uuid: None,
       group_id: None,
@@ -5387,12 +5387,12 @@ impl SessionManager {
           perm = notif.request_permission().unwrap_or(PermissionState::Denied);
         }
         if perm != PermissionState::Granted {
-          return Err("系统通知权限未授予，请在系统设置中允许「叠号」发送通知".to_string());
+          return Err("Izin notifikasi sistem belum diberikan; izinkan MultiMuse mengirim notifikasi di pengaturan sistem".to_string());
         }
         notif
           .builder()
-          .title("叠号 · 通知测试")
-          .body("AI 回复通知已启用")
+          .title("MultiMuse · Tes Notifikasi")
+          .body("Notifikasi balasan AI telah aktif")
           .show()
           .map_err(|e| format!("发送测试通知失败: {e}"))
       })
@@ -9167,7 +9167,7 @@ impl SessionManager {
       return match tokio::time::timeout(std::time::Duration::from_secs(600), rx).await {
         Ok(Ok(res)) => res,
         Ok(Err(_)) => Err("Cue 登录回调等待被中断".to_string()),
-        Err(_) => Err("等待浏览器授权超过 10 分钟；若稍后在浏览器点击「打开叠号」，仍会自动完成写入".to_string()),
+        Err(_) => Err("Waktu tunggu otorisasi peramban lewat 10 menit; jika Anda mengklik 'Buka MultiMuse' di peramban nanti, sesi tetap akan otomatis disimpan".to_string()),
       };
     }
 
@@ -9207,7 +9207,7 @@ impl SessionManager {
       return match tokio::time::timeout(std::time::Duration::from_secs(600), rx).await {
         Ok(Ok(res)) => res,
         Ok(Err(_)) => Err("Cue 登录回调等待被中断".to_string()),
-        Err(_) => Err("等待浏览器授权超过 10 分钟，请在完成登录后回到「叠号」或粘贴 Token".to_string()),
+        Err(_) => Err("Waktu tunggu otorisasi peramban lewat 10 menit; silakan kembali ke MultiMuse setelah masuk atau tempel Token".to_string()),
       };
     }
 
@@ -10506,7 +10506,7 @@ impl SessionManager {
         &label,
         tauri::WebviewUrl::External(sso_url),
       )
-      .title("小豆 · 手机号验证码登录")
+      .title("Xiaodou · Masuk dengan Nomor HP")
       .inner_size(460.0, 660.0)
       .resizable(true)
       .center()
@@ -10975,7 +10975,7 @@ impl SessionManager {
         if let Some(err_msg) = err_opt {
           let html = Self::format_dot_oauth_callback_html(
             false,
-            "OpenAI 授权未完成",
+            "Otorisasi OpenAI Belum Selesai",
             &err_msg,
           );
           let resp = format!(
@@ -11001,8 +11001,8 @@ impl SessionManager {
         let Some(code) = code_opt.filter(|_| state_ok) else {
           let html = Self::format_dot_oauth_callback_html(
             false,
-            "授权校验失败",
-            "回调缺少授权码或 state 不匹配，请返回「叠号」重新发起登录。",
+            "Verifikasi Otorisasi Gagal",
+            "Callback tidak memiliki kode otorisasi atau state tidak cocok. Silakan kembali ke MultiMuse untuk mencoba masuk lagi.",
           );
           let resp = format!(
             "HTTP/1.1 400 Bad Request\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
@@ -11025,8 +11025,8 @@ impl SessionManager {
           Ok(creds) => {
             let html = Self::format_dot_oauth_callback_html(
               true,
-              "授权成功，可关闭此标签页",
-              "已完成 ChatGPT Dot 凭据同步，请返回「叠号」继续对话。",
+              "Otorisasi Berhasil, Anda Dapat Menutup Tab Ini",
+              "Kredensial ChatGPT Dot telah disinkronkan. Silakan kembali ke MultiMuse untuk mulai mengobrol.",
             );
             let resp = format!(
               "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
@@ -11054,7 +11054,7 @@ impl SessionManager {
           Err(err) => {
             let html = Self::format_dot_oauth_callback_html(
               false,
-              "换取登录凭据失败",
+              "Gagal Menukar Kredensial Masuk",
               &err,
             );
             let resp = format!(
@@ -17143,9 +17143,9 @@ impl SessionManager {
   #[cfg(desktop)]
   fn format_popup_title(url: &Url) -> String {
     match url.host_str() {
-      Some(host) if Self::is_probable_auth_popup_url(url) => format!("登录认证 · {host}"),
+      Some(host) if Self::is_probable_auth_popup_url(url) => format!("Autentikasi Masuk · {host}"),
       Some(host) => host.to_string(),
-      None => "新窗口".to_string(),
+      None => "Jendela Baru".to_string(),
     }
   }
 
@@ -20436,8 +20436,8 @@ impl SessionManager {
     #[cfg(desktop)]
     if let Some(main_win) = app.get_window("main") {
       let title = match group_name {
-        Some(name) if !name.trim().is_empty() => format!("{APP_TITLE} · 群聊 · {}", name.trim()),
-        _ => format!("{APP_TITLE} · 群聊"),
+        Some(name) if !name.trim().is_empty() => format!("{APP_TITLE} · Grup · {}", name.trim()),
+        _ => format!("{APP_TITLE} · Grup"),
       };
       let _ = main_win.set_title(&title);
     }
@@ -20528,13 +20528,15 @@ impl SessionManager {
       {
         return (true, Vec::new());
       }
-      if let Some(end) = Self::starts_with_ignore_case(after, "all") {
-        if !after[end..]
-          .chars()
-          .next()
-          .is_some_and(|next| next.is_ascii_alphanumeric() || next == '_' || next == '-')
-        {
-          return (true, Vec::new());
+      for all_kw in ["semua anggota", "semua", "all"] {
+        if let Some(end) = Self::starts_with_ignore_case(after, all_kw) {
+          if !after[end..]
+            .chars()
+            .next()
+            .is_some_and(|next| next.is_ascii_alphanumeric() || next == '_' || next == '-')
+          {
+            return (true, Vec::new());
+          }
         }
       }
       for (key, alias) in &sorted_aliases {
@@ -20600,13 +20602,16 @@ impl SessionManager {
         }
       }
       if matched_len.is_none() {
-        if let Some(end) = Self::starts_with_ignore_case(after, "all") {
-          if !after[end..]
-            .chars()
-            .next()
-            .is_some_and(|next| next.is_ascii_alphanumeric() || next == '_' || next == '-')
-          {
-            matched_len = Some(end);
+        for all_kw in ["semua anggota", "semua", "all"] {
+          if let Some(end) = Self::starts_with_ignore_case(after, all_kw) {
+            if !after[end..]
+              .chars()
+              .next()
+              .is_some_and(|next| next.is_ascii_alphanumeric() || next == '_' || next == '-')
+            {
+              matched_len = Some(end);
+              break;
+            }
           }
         }
       }

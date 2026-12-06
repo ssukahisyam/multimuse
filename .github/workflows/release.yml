@@ -84,7 +84,7 @@ jobs:
           dmg_out="$dmg_dir/account-manager-macos-universal.dmg"
           ok=0
           for attempt in 1 2 3 4 5; do
-            if hdiutil create -volname "叠号" -srcfolder "$dmg_stage" -ov -format UDZO "$dmg_out"; then
+            if hdiutil create -volname "MultiMuse" -srcfolder "$dmg_stage" -ov -format UDZO "$dmg_out"; then
               ok=1
               break
             fi
@@ -173,12 +173,28 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           umask 077
-          : "${ANDROID_KEYSTORE_BASE64:?Missing release keystore}"
           keystore="$RUNNER_TEMP/android-release.keystore"
           trap 'rm -f "$keystore"' EXIT
-          printf %s "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+          if [ -n "${ANDROID_KEYSTORE_BASE64:-}" ]; then
+            printf %s "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$keystore"
+            ks_alias="${ANDROID_KEY_ALIAS}"
+            ks_pass="${ANDROID_KEYSTORE_PASSWORD}"
+            key_pass="${ANDROID_KEY_PASSWORD}"
+          else
+            ks_alias="multimuse"
+            ks_pass="multimuse123"
+            key_pass="multimuse123"
+            keytool -genkeypair -v \
+              -keystore "$keystore" \
+              -storetype PKCS12 \
+              -alias "$ks_alias" \
+              -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass "$ks_pass" -keypass "$key_pass" \
+              -dname "CN=MultiMuse, OU=App, O=MultiMuse, L=Jakarta, ST=DKI, C=ID"
+          fi
+          ANDROID_KEYSTORE_PASSWORD="$ks_pass" ANDROID_KEY_PASSWORD="$key_pass" \
           "$ANDROID_HOME/build-tools/$BUILD_TOOLS/apksigner" sign \
-            --ks "$keystore" --ks-key-alias "$ANDROID_KEY_ALIAS" \
+            --ks "$keystore" --ks-key-alias "$ks_alias" \
             --ks-pass env:ANDROID_KEYSTORE_PASSWORD --key-pass env:ANDROID_KEY_PASSWORD \
             --out "$RUNNER_TEMP/account-manager-release.apk" \
             src-tauri/gen/android/app/build/outputs/apk/universal/release/*-unsigned.apk
@@ -370,7 +386,7 @@ jobs:
           )
           if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
             gh release upload "$RELEASE_TAG" "${files[@]}" --clobber
-            gh release edit "$RELEASE_TAG" --title "叠号 $RELEASE_TAG" --notes-file "$pub_dir/release-notes.txt"
+            gh release edit "$RELEASE_TAG" --title "MultiMuse $RELEASE_TAG" --notes-file "$pub_dir/release-notes.txt"
           else
             extra_args=()
             if [ "${{ github.ref_type }}" != "tag" ]; then
@@ -378,6 +394,6 @@ jobs:
             fi
             gh release create "$RELEASE_TAG" "${files[@]}" \
               "${extra_args[@]}" \
-              --title "叠号 $RELEASE_TAG" \
+              --title "MultiMuse $RELEASE_TAG" \
               --notes-file "$pub_dir/release-notes.txt"
           fi

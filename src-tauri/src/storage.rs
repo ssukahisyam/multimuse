@@ -606,26 +606,26 @@ pub fn default_prompt_templates() -> Vec<PromptTemplate> {
     PromptTemplate {
       id: "builtin-sum".to_string(),
       shortcut: "sum".to_string(),
-      title: "总结核心要点".to_string(),
-      content: "请用条理清晰的分点方式总结以上内容的核心结论、关键数据与待办事项：\n".to_string(),
+      title: "Ringkas Poin Utama".to_string(),
+      content: "Ringkas isi di atas secara terstruktur dalam poin-poin yang jelas mencakup kesimpulan utama, data penting, dan tindak lanjut:\n".to_string(),
     },
     PromptTemplate {
       id: "builtin-tr".to_string(),
       shortcut: "tr".to_string(),
-      title: "中英专业翻译".to_string(),
-      content: "请将以下内容自然准确地翻译为简体中文（如原文已是中文则译为地道英文），保留专业术语：\n".to_string(),
+      title: "Terjemahan Profesional ID-EN".to_string(),
+      content: "Terjemahkan teks berikut secara alami dan akurat ke Bahasa Indonesia (jika teks asli sudah Bahasa Indonesia, terjemahkan ke Bahasa Inggris yang idiomatis), dengan tetap mempertahankan istilah teknis:\n".to_string(),
     },
     PromptTemplate {
       id: "builtin-code".to_string(),
       shortcut: "code".to_string(),
-      title: "代码审查与优化".to_string(),
-      content: "请审查以下代码或报错信息，指出潜在 bug、性能隐患并给出直接可运行的修改方案：\n".to_string(),
+      title: "Tinjauan & Optimasi Kode".to_string(),
+      content: "Tinjau kode atau pesan kesalahan berikut, tunjukkan potensi bug serta masalah performa, dan berikan solusi kode yang siap dijalankan:\n".to_string(),
     },
     PromptTemplate {
       id: "builtin-polish".to_string(),
       shortcut: "polish".to_string(),
-      title: "润色与精简表达".to_string(),
-      content: "请在不改变原意的前提下润色以下文案，使表达更简洁、专业且重点突出：\n".to_string(),
+      title: "Perhalus & Padatkan Kalimat".to_string(),
+      content: "Perhalus teks berikut tanpa mengubah makna aslinya agar lebih ringkas, profesional, dan fokus pada poin utama:\n".to_string(),
     },
   ]
 }

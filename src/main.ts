@@ -1,6 +1,6 @@
 import { invoke } from "@tauri-apps/api/core";
 import { listen } from "@tauri-apps/api/event";
-import { escapeHtml, getLanguage, setLanguage, t, tBackend, tHtml } from "./i18n";
+import { escapeHtml, getLanguage, t, tBackend, tHtml } from "./i18n";
 
 function localizeProviderName(prov: Pick<ProviderInfo, "name"> | null | undefined): string {
   const raw = prov?.name ?? "";
@@ -78,12 +78,14 @@ type AccountDraft = {
 
 const TIMEZONE_PRESETS: Array<{ label: string; value: string }> = [
   { label: "跟随系统", value: "" },
+  { label: "雅加达 (WIB)", value: "Asia/Jakarta" },
+  { label: "望加锡 (WITA)", value: "Asia/Makassar" },
+  { label: "查亚普拉 (WIT)", value: "Asia/Jayapura" },
+  { label: "新加坡", value: "Asia/Singapore" },
+  { label: "东京", value: "Asia/Tokyo" },
   { label: "纽约", value: "America/New_York" },
   { label: "洛杉矶", value: "America/Los_Angeles" },
   { label: "伦敦", value: "Europe/London" },
-  { label: "东京", value: "Asia/Tokyo" },
-  { label: "新加坡", value: "Asia/Singapore" },
-  { label: "上海", value: "Asia/Shanghai" },
   { label: "UTC", value: "UTC" },
 ];
 
@@ -640,19 +642,19 @@ const PROVIDER_LOGOS: Record<string, ProviderLogoSpec> = {
 
 const GROUP_SKILL_PRESETS: Array<Omit<GroupSharedSkill, "id" | "enabled">> = [
   {
-    name: "极致简洁中文",
-    description: "约束各成员直接给结论和关键点，禁止寒暄和铺垫。",
-    content: "统一使用简体中文回复；直接给结论、关键依据和可执行方案，禁止客套和冗余铺垫。",
+    name: "Bahasa Indonesia Ringkas",
+    description: "Minta setiap anggota langsung menyampaikan kesimpulan dan poin utama tanpa basa-basi.",
+    content: "Gunakan Bahasa Indonesia secara konsisten; langsung berikan kesimpulan, dasar pertimbangan utama, dan solusi yang dapat dijalankan tanpa basa-basi.",
   },
   {
-    name: "架构与风险评审",
-    description: "从稳定性、边界情况、安全性和性能四个维度输出意见。",
-    content: "分析技术方案时优先检查边界情况、并发竞争、权限安全与资源占用，明确指出取舍与潜在风险。",
+    name: "Tinjauan Arsitektur & Risiko",
+    description: "Tinjau dari aspek stabilitas, kasus batas (edge cases), keamanan, dan performa.",
+    content: "Saat menganalisis solusi teknis, prioritaskan pemeriksaan kasus batas (edge cases), konkurensi, keamanan izin, dan pemakaian sumber daya; jelaskan kompromi serta potensi risikonya secara tegas.",
   },
   {
-    name: "交叉事实核查",
-    description: "要求先指出前序发言或前提中的漏洞，再补充新结论。",
-    content: "若共享上下文或前序成员发言存在矛盾、假设漏洞或遗漏，请先指出修正，再给出补充判断。",
+    name: "Periksa Silang Fakta",
+    description: "Tunjukkan celah pada jawaban atau asumsi sebelumnya terlebih dahulu sebelum menambahkan kesimpulan baru.",
+    content: "Jika konteks bersama atau pendapat anggota sebelumnya memiliki kontradiksi, celah asumsi, atau hal yang terlewat, tunjukkan koreksinya terlebih dahulu sebelum memberikan penilaian tambahan.",
   },
 ];
 
@@ -1539,7 +1541,7 @@ function dismissDesktopNoticeNow(): void {
 
 function scheduleDesktopNoticeDismiss(text: string): void {
   clearDesktopNoticeTimer();
-  const isErr = /失败|错误|异常|拒绝|无法|失效|超时|failed|error|denied|invalid|expired|timeout|forbidden/i.test(text);
+  const isErr = /失败|错误|异常|拒绝|无法|失效|超时|gagal|kesalahan|galat|ditolak|tidak valid|kedaluwarsa|waktu habis|diblokir|failed|error|denied|invalid|expired|timeout|forbidden/i.test(text);
   const delayMs = isErr ? 5000 : 2800;
   desktopNoticeTimer = window.setTimeout(() => {
     desktopNoticeTimer = undefined;
@@ -1569,7 +1571,7 @@ function renderDesktopNoticeToast(state: ManagerSnapshot): string {
   const rawText = state.notice?.trim();
   if (!rawText) return "";
   const text = tBackend(rawText);
-  const isErr = /失败|错误|异常|拒绝|无法|失效|超时|failed|error|denied|invalid|expired|timeout|forbidden/i.test(rawText);
+  const isErr = /失败|错误|异常|拒绝|无法|失效|超时|gagal|kesalahan|galat|ditolak|tidak valid|kedaluwarsa|waktu habis|diblokir|failed|error|denied|invalid|expired|timeout|forbidden/i.test(rawText);
   return `
     <div id="wx-top-toast" class="wx-top-toast ${isErr ? "is-error" : "is-info"}" role="status" aria-live="polite">
       <span class="wx-top-toast-dot" aria-hidden="true"></span>
@@ -2044,7 +2046,7 @@ async function openCommunityModal(force = false): Promise<void> {
 }
 
 function renderAppLogoSvg(className: string): string {
-  return `<svg class="${className}" viewBox="0 0 512 512" aria-label="叠号" role="img"><rect x="20" y="20" width="472" height="472" rx="112" fill="#1556E8"/><rect x="127" y="130" width="302" height="210" rx="36" fill="#65DED0"/><rect x="83" y="172" width="302" height="210" rx="36" fill="#F7FAFF"/><circle cx="234" cy="247" r="33" fill="#1556E8"/><path d="M 167 333 C 167 308 190 290 220 290 H 248 C 278 290 301 308 301 333 Q 301 342 292 342 H 176 Q 167 342 167 333 Z" fill="#1556E8"/></svg>`;
+  return `<svg class="${className}" viewBox="0 0 512 512" aria-label="MultiMuse" role="img"><rect x="20" y="20" width="472" height="472" rx="112" fill="#1556E8"/><rect x="127" y="130" width="302" height="210" rx="36" fill="#65DED0"/><rect x="83" y="172" width="302" height="210" rx="36" fill="#F7FAFF"/><circle cx="234" cy="247" r="33" fill="#1556E8"/><path d="M 167 333 C 167 308 190 290 220 290 H 248 C 278 290 301 308 301 333 Q 301 342 292 342 H 176 Q 167 342 167 333 Z" fill="#1556E8"/></svg>`;
 }
 
 function renderDesktopLeftRail(state: ManagerSnapshot): string {
@@ -4410,7 +4412,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
           ${info?.updatedAt ? `<div class="modal-hint">${tHtml("更新时间：{0}", escapeHtml(info.updatedAt))}</div>` : ""}
           <div class="modal-footer">
             <button id="modal-cancel-btn" class="btn" type="button">${tHtml("关闭")}</button>
-            <button id="community-open-github-btn" class="btn" data-github-url="${escapeHtml(info?.githubUrl || "https://github.com/ldjx7/multi-agent-account-manager/discussions")}" type="button">${tHtml("GitHub 讨论区")}</button>
+            <button id="community-open-github-btn" class="btn" data-github-url="${escapeHtml(info?.githubUrl || "https://github.com/ssukahisyam/multimuse/discussions")}" type="button">${tHtml("GitHub 讨论区")}</button>
             <button id="community-refresh-btn" class="btn primary" type="button" ${modal.loading ? "disabled" : ""}>${modal.loading ? t("刷新中...") : t("刷新二维码")}</button>
           </div>
         </div>
@@ -4774,13 +4776,6 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       <div class="${modalOverlayClass()}" role="dialog" aria-modal="true">
         <div class="modal-card settings-modal-card">
           <div class="modal-title">${isMobile ? t("应用设置") : t("桌面端设置")}</div>
-          <label class="setting-row" for="modal-language-select">
-            <span class="setting-label">${tHtml("界面语言")}</span>
-            <select id="modal-language-select" class="modal-input setting-select">
-              <option value="zh-CN" lang="zh-CN" ${getLanguage() === "zh-CN" ? "selected" : ""}>简体中文</option>
-              <option value="en" lang="en" ${getLanguage() === "en" ? "selected" : ""}>English</option>
-            </select>
-          </label>
           <div class="notify-sound-panel">
             <div class="notify-sound-row">
               <span class="notify-sound-label">${tHtml("字体与界面缩放")}</span>
@@ -8173,7 +8168,7 @@ function isAsciiWordChar(ch: string | undefined): boolean {
   return Boolean(ch && /^[A-Za-z0-9_]$/.test(ch));
 }
 
-const ALL_MENTION_KEYWORDS = ["全体成员", "所有人", "全体", "all"];
+const ALL_MENTION_KEYWORDS = ["semua anggota", "semua", "all", "全体成员", "所有人", "全体"];
 
 function memberProviderTag(providerId: string): string {
   if (providerId === "muse") return "Muse";
@@ -10576,7 +10571,7 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
           {
             label: t("全体成员"),
             sub: t("向全部有效成员转发"),
-            insert: getLanguage() === "en" ? "all" : "全体成员",
+            insert: "semua",
           },
           ...groupByMemberCategory(
             state,
@@ -10875,15 +10870,6 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
       clearReplySoundCustom: false,
       notifyOnlyWhenBackground: Boolean(state.settings.notifyOnlyWhenBackground),
     });
-  });
-
-  document.querySelector<HTMLSelectElement>("#modal-language-select")?.addEventListener("change", (event) => {
-    const value = (event.currentTarget as HTMLSelectElement).value;
-    if (value !== "zh-CN" && value !== "en") return;
-    setLanguage(value);
-    void syncNativeLanguage();
-    rerenderPreservingScroll();
-    document.querySelector<HTMLSelectElement>("#modal-language-select")?.focus({ preventScroll: true });
   });
 
   const syncZoomControlsDom = (zoomVal: number) => {

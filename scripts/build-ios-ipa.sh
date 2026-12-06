@@ -65,29 +65,29 @@ if "- sdk: AVFoundation.framework" not in text:
     if anchor in text:
         text = text.replace(anchor, anchor + "      - sdk: AVFoundation.framework\n", 1)
 
-text = text.replace("      PRODUCT_NAME: 叠号\n", "      PRODUCT_NAME: AccountManager\n")
+text = text.replace("      PRODUCT_NAME: 叠号\n", "      PRODUCT_NAME: MultiMuse\n")
 if "        CFBundleDisplayName:" not in text:
     text = text.replace(
         "        LSRequiresIPhoneOS: true\n",
-        "        CFBundleDisplayName: 叠号\n        LSRequiresIPhoneOS: true\n",
+        "        CFBundleDisplayName: MultiMuse\n        LSRequiresIPhoneOS: true\n",
         1,
     )
 if "        NSLocalNetworkUsageDescription:" not in text:
     text = text.replace(
         "        LSRequiresIPhoneOS: true\n",
-        "        LSRequiresIPhoneOS: true\n        NSLocalNetworkUsageDescription: 用于局域网多端加密同步账号与登录态\n",
+        "        LSRequiresIPhoneOS: true\n        NSLocalNetworkUsageDescription: Digunakan untuk sinkronisasi terenkripsi akun dan sesi masuk melalui jaringan lokal (LAN)\n",
         1,
     )
 if "        NSCameraUsageDescription:" not in text:
     text = text.replace(
-        "        NSLocalNetworkUsageDescription: 用于局域网多端加密同步账号与登录态\n",
-        "        NSLocalNetworkUsageDescription: 用于局域网多端加密同步账号与登录态\n        NSCameraUsageDescription: 用于扫描局域网同步二维码，快速导入账号与登录态\n",
+        "        NSLocalNetworkUsageDescription: Digunakan untuk sinkronisasi terenkripsi akun dan sesi masuk melalui jaringan lokal (LAN)\n",
+        "        NSLocalNetworkUsageDescription: Digunakan untuk sinkronisasi terenkripsi akun dan sesi masuk melalui jaringan lokal (LAN)\n        NSCameraUsageDescription: Digunakan untuk memindai kode QR sinkronisasi agar dapat mengimpor akun dan sesi dengan cepat\n",
         1,
     )
 if "        NSMicrophoneUsageDescription:" not in text:
     text = text.replace(
-        "        NSCameraUsageDescription: 用于扫描局域网同步二维码，快速导入账号与登录态\n",
-        "        NSCameraUsageDescription: 用于扫描局域网同步二维码，快速导入账号与登录态\n        NSMicrophoneUsageDescription: 用于在 AI 助手页面中进行实时语音对话\n",
+        "        NSCameraUsageDescription: Digunakan untuk memindai kode QR sinkronisasi agar dapat mengimpor akun dan sesi dengan cepat\n",
+        "        NSCameraUsageDescription: Digunakan untuk memindai kode QR sinkronisasi agar dapat mengimpor akun dan sesi dengan cepat\n        NSMicrophoneUsageDescription: Digunakan untuk percakapan suara waktu nyata di halaman asisten AI\n",
         1,
     )
 if "        NSAppTransportSecurity:" not in text:

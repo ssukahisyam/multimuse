@@ -569,9 +569,9 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
     capturedTypedIdentity = ""
     staleResetDone = false
     hasConfirmedAuth = false
-    backButton.setTitle(AccountSessionLanguage.text("← 返回", "← Back"), for: .normal)
-    reloadButton.setTitle(AccountSessionLanguage.text("刷新", "Refresh"), for: .normal)
-    popupCloseButton.setTitle(AccountSessionLanguage.text("关闭弹窗", "Close"), for: .normal)
+    backButton.setTitle(AccountSessionLanguage.text("← 返回", "← Kembali"), for: .normal)
+    reloadButton.setTitle(AccountSessionLanguage.text("刷新", "Segarkan"), for: .normal)
+    popupCloseButton.setTitle(AccountSessionLanguage.text("关闭弹窗", "Tutup"), for: .normal)
     titleLabel.text = AccountSessionLanguage.localizeTitle("\(spec.providerName) · \(spec.alias)")
 
     closePopupWebView()
@@ -582,7 +582,7 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
     guard let uuid = UUID(uuidString: spec.uuid) else {
       AccountSessionCoordinator.shared.emitSessionFailed(
         spec: spec,
-        reason: AccountSessionLanguage.text("iOS 多资料隔离初始化失败", "Failed to initialize iOS isolated profile")
+        reason: AccountSessionLanguage.text("iOS 多资料隔离初始化失败", "Gagal menginisialisasi profil terisolasi iOS")
       )
       dismiss(animated: true)
       return
@@ -763,7 +763,7 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
           spec: currentSpec,
           reason: AccountSessionLanguage.text(
             "iOS 内置窗口暂不支持 Google OAuth，请使用 Chrome 登录后导入 Cookie",
-            "Google OAuth is unavailable in embedded iOS WebView. Sign in via Chrome and import cookies."
+            "Google OAuth tidak didukung di WebView iOS bawaan. Masuk melalui Chrome lalu impor Cookie."
           ),
           url: url.absoluteString
         )
@@ -809,7 +809,7 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
             spec: self.currentSpec,
             reason: AccountSessionLanguage.text(
               "Google 安全策略禁止内置页授权，请改用邮箱/验证码登录，或在电脑端登录后同步登录态",
-              "Google blocks embedded WebView sign-in. Use email/code login or sync your session from desktop."
+              "Google memblokir masuk melalui WebView bawaan. Gunakan email/kode OTP atau sinkronkan sesi dari desktop."
             ),
             url: nil
           )
@@ -841,7 +841,7 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
         spec: currentSpec,
         reason: AccountSessionLanguage.text(
           "页面加载失败: \(nsErr.localizedDescription)",
-          "Page load failed: \(nsErr.localizedDescription)"
+          "Gagal memuat halaman: \(nsErr.localizedDescription)"
         )
       )
     }
@@ -861,7 +861,7 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
         spec: currentSpec,
         reason: AccountSessionLanguage.text(
           "iOS 内置窗口暂不支持 Google OAuth，请使用 Chrome 登录后导入 Cookie",
-          "Google OAuth is unavailable in embedded iOS WebView. Sign in via Chrome and import cookies."
+          "Google OAuth tidak didukung di WebView iOS bawaan. Masuk melalui Chrome lalu impor Cookie."
         ),
         url: target.absoluteString
       )
@@ -890,7 +890,7 @@ final class AccountWebViewController: UIViewController, WKNavigationDelegate, WK
     ])
     popupWebView = popup
     popupDomainLabel.text = navigationAction.request.url?.host.map { "🔒 \($0)" }
-      ?? AccountSessionLanguage.text("登录窗口", "Sign-in window")
+      ?? AccountSessionLanguage.text("登录窗口", "Jendela masuk")
     popupContainer.isHidden = false
     return popup
   }
