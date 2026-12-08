@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#0b1120" />
   <link rel="icon" type="image/svg+xml" href="./logo.svg" />
   <link rel="manifest" href="./manifest.webmanifest" />
-  <title>MultiMuse Cookie Studio — Android &amp; iOS</title>
+  <title>MultiMuse Cookie Studio — Ambil &amp; Konversi Cookie Android / iOS</title>
   <style>
     :root {
       color-scheme: dark;
@@ -19,6 +19,7 @@
       --green: #10b981;
       --green-dark: #059669;
       --blue: #2563eb;
+      --purple: #7c3aed;
       --amber: #f59e0b;
       --red: #ef4444;
     }
@@ -31,11 +32,7 @@
       line-height: 1.5;
       padding-bottom: 48px;
     }
-    .wrap {
-      max-width: 780px;
-      margin: 0 auto;
-      padding: 16px;
-    }
+    .wrap { max-width: 780px; margin: 0 auto; padding: 14px; }
     .hero {
       display: flex;
       align-items: center;
@@ -44,10 +41,10 @@
       background: linear-gradient(135deg, #15357a 0%, #131c31 100%);
       border: 1px solid #2b4c94;
       border-radius: 16px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
     .hero img { width: 44px; height: 44px; border-radius: 11px; flex-shrink: 0; }
-    .hero h1 { font-size: 18px; margin: 0; font-weight: 700; }
+    .hero h1 { font-size: 17.5px; margin: 0; font-weight: 700; }
     .hero p { font-size: 12.5px; margin: 2px 0 0; color: #cbd5e1; }
     .tabs {
       display: grid;
@@ -65,14 +62,11 @@
       color: var(--muted);
       padding: 10px 6px;
       border-radius: 9px;
-      font-weight: 600;
+      font-weight: 700;
       font-size: 12.5px;
       cursor: pointer;
     }
-    .tab-btn.active {
-      background: var(--blue);
-      color: #fff;
-    }
+    .tab-btn.active { background: var(--green); color: #fff; }
     .panel { display: none; }
     .panel.active { display: block; }
     .card {
@@ -82,12 +76,24 @@
       padding: 15px;
       margin-bottom: 14px;
     }
+    .card.highlight {
+      border-color: rgba(16, 185, 129, 0.55);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08) 0%, var(--card) 100%);
+    }
     .card h2 {
       font-size: 15px;
       margin: 0 0 6px;
       display: flex;
       align-items: center;
       gap: 8px;
+    }
+    .tag {
+      font-size: 10.5px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.2);
+      color: #6ee7b7;
     }
     .hint { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
     textarea, input[type="text"], select {
@@ -100,23 +106,18 @@
       font-size: 13px;
     }
     textarea {
-      min-height: 130px;
+      min-height: 120px;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
       font-size: 12px;
       resize: vertical;
     }
-    .btn-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-top: 10px;
-    }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
     .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      padding: 11px 15px;
+      padding: 11px 14px;
       border-radius: 10px;
       border: 1px solid transparent;
       font-weight: 600;
@@ -126,21 +127,34 @@
       color: #fff;
       flex: 1 1 auto;
       min-height: 44px;
+      text-align: center;
     }
     .btn-green { background: var(--green); }
     .btn-green:active { background: var(--green-dark); }
     .btn-blue { background: var(--blue); }
-    .btn-outline {
-      background: var(--card-2);
-      border-color: var(--border);
-      color: var(--text);
+    .btn-purple { background: var(--purple); }
+    .btn-outline { background: var(--card-2); border-color: var(--border); color: var(--text); }
+    .site-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+      gap: 8px;
+      margin-top: 10px;
     }
-    .chips {
+    .site-launch {
       display: flex;
-      flex-wrap: wrap;
-      gap: 6px;
-      margin: 10px 0;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 12.5px;
+      font-weight: 600;
     }
+    .site-launch:active { border-color: var(--green); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0; }
     .chip {
       padding: 6px 11px;
       border-radius: 999px;
@@ -193,12 +207,8 @@
     }
     .badge-http { background: rgba(16, 185, 129, 0.2); color: #6ee7b7; }
     .badge-dom { background: rgba(37, 99, 235, 0.2); color: #93c5fd; }
-    .step-list {
-      margin: 8px 0 0;
-      padding-left: 20px;
-      font-size: 13px;
-    }
-    .step-list li { margin-bottom: 8px; }
+    .step-list { margin: 8px 0 0; padding-left: 20px; font-size: 13px; }
+    .step-list li { margin-bottom: 7px; }
     code {
       background: #080d1a;
       padding: 2px 6px;
@@ -230,42 +240,100 @@
       <img src="./logo.svg" alt="MultiMuse" />
       <div>
         <h1>MultiMuse Cookie Studio</h1>
-        <p>Ambil, ekstrak, &amp; konversi <b>SEMUA Cookie</b> (termasuk <code>HttpOnly</code>) di HP Android &amp; iOS — 100% diproses lokal di perangkat Anda.</p>
+        <p>Alat <b>Pengambil</b> &amp; <b>Pengekstrak Semua Cookie</b> (termasuk <code>HttpOnly</code>) untuk HP Android &amp; iPhone/iOS.</p>
       </div>
     </div>
 
     <div class="tabs" role="tablist">
-      <button class="tab-btn active" data-tab="converter" type="button">Ekstrak &amp; Konversi</button>
-      <button class="tab-btn" data-tab="android" type="button">HP Android</button>
-      <button class="tab-btn" data-tab="ios" type="button">iPhone / iOS</button>
+      <button class="tab-btn active" data-tab="grabber" type="button">🍪 Ambil Cookie</button>
+      <button class="tab-btn" data-tab="converter" type="button">⚡ Hasil &amp; Konversi</button>
+      <button class="tab-btn" data-tab="guide" type="button">📖 Panduan iOS/HP</button>
     </div>
 
-    <!-- TAB 1: UNIVERSAL EXTRACTOR & CONVERTER -->
-    <div id="tab-converter" class="panel active">
-      <div class="card">
-        <h2>1. Masukkan File atau Teks Cookie Apa Saja</h2>
+    <!-- TAB 1: AMBIL COOKIE LANGSUNG -->
+    <div id="tab-grabber" class="panel active">
+      <div class="card highlight">
+        <h2>Metode A: Browser Pengambil Semua Cookie (100% HttpOnly) <span class="tag">Paling Mudah</span></h2>
         <div class="hint">
-          Mendukung semua format: <b>File .HAR</b> (iOS Stream / Safari / Chrome), <b>Backup Hotcleaner v2</b> (<code>"data": [...]</code>), <b>Cookie-Editor JSON</b>, <b>Netscape cookies.txt</b>, perintah <b>cURL</b>, maupun <b>Raw HTTP Header</b>.
+          Langsung buka situs AI apa pun, login, lalu tekan <b>1 tombol "Pakai Semua Cookie"</b> tanpa ekstensi pihak ketiga:
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-green" href="https://github.com/ssukahisyam/multimuse/releases/latest" target="_blank" rel="noopener">📱 Aplikasi MultiMuse v0.5.2+ (APK Android &amp; IPA iOS)</a>
+        </div>
+        <div class="hint" style="margin-top:8px;margin-bottom:0">
+          Di dalam aplikasi <b>MultiMuse v0.5.2+</b>, buka <b>+ Tambah Akun → Ambil Semua Cookie (Browser)</b> atau tab <b>Saya → Browser Pengambil Semua Cookie</b>. Mesin native Android &amp; iOS akan menarik <b>100% semua Cookie termasuk HttpOnly</b> lintas domain secara otomatis!
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Metode B: Ekstensi Resmi Pengambil Semua Cookie (Login Google di Android &amp; PC)</h2>
+        <div class="hint">
+          Jika Anda login menggunakan tombol <b>Continue with Google</b> di browser Android (<b>Mise / Lemur / Kiwi Browser</b>) atau Chrome/Edge PC, pasang ekstensi mini resmi kami (bebas iklan, tidak mental ke <code>hotcleaner.com</code>, mengambil <b>semua Cookie + HttpOnly</b> dalam 1 ketukan):
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-blue" href="./multimuse-cookie-grabber.zip" download="multimuse-cookie-grabber.zip">⬇️ Pasang Ekstensi Ambil Semua Cookie (.zip)</a>
+        </div>
+        <ol class="step-list">
+          <li>Di <b>Mise / Lemur / Kiwi Browser</b> Android, buka menu <code>⋮</code> → <b>Extensions</b> → aktifkan <b>Developer mode</b> → ketuk <b>+ (from .zip)</b> → pilih file <code>multimuse-cookie-grabber.zip</code>.</li>
+          <li>Buka situs AI di bawah, login via Google, lalu buka menu <code>⋮</code> → <b>MultiMuse Cookie Grabber</b> → ketuk <b>Salin Cookie Situs Ini (+ Terkait)</b> atau <b>Ambil SEMUA Cookie Browser</b>!</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <h2>Metode C: Tombol Melayang "🍪 Ambil Cookie" (Userscript &amp; Bookmarklet iOS / Android)</h2>
+        <div class="hint">
+          Memunculkan tombol hijau melayang <b>🍪 Ambil Cookie</b> langsung di atas halaman situs AI (cocok untuk <b>Safari iPhone</b> dengan aplikasi gratis <i>Stay / Userscripts</i>, atau <b>Via Browser / Tampermonkey</b> di Android):
+        </div>
+        <div class="btn-row">
+          <a class="btn btn-purple" href="./multimuse-cookie-grabber.user.js">⚡ Pasang Userscript Tombol Melayang (.user.js)</a>
+          <button id="copy-smart-bm-btn" class="btn btn-outline" type="button">🔖 Salin Bookmarklet 1-Klik</button>
+        </div>
+        <div id="bm-status" class="alert"></div>
+
+        <div class="hint" style="margin-top:12px;margin-bottom:4px"><b>Peluncur Cepat Situs AI</b> (buka &amp; login, lalu tekan tombol Ambil Cookie / Ekstensi):</div>
+        <div class="site-grid">
+          <a class="site-launch" href="https://muse.ai/" target="_blank" rel="noopener"><span>Muse · AI</span><span>↗</span></a>
+          <a class="site-launch" href="https://accountscenter.meta.com/" target="_blank" rel="noopener"><span>Meta Account</span><span>↗</span></a>
+          <a class="site-launch" href="https://app.hark.com/" target="_blank" rel="noopener"><span>Hark</span><span>↗</span></a>
+          <a class="site-launch" href="https://cue.im/" target="_blank" rel="noopener"><span>Cue · Manus</span><span>↗</span></a>
+          <a class="site-launch" href="https://www.doubao.com/" target="_blank" rel="noopener"><span>Xiaodou</span><span>↗</span></a>
+          <a class="site-launch" href="https://chatgpt.com/" target="_blank" rel="noopener"><span>ChatGPT</span><span>↗</span></a>
+          <a class="site-launch" href="https://claude.ai/" target="_blank" rel="noopener"><span>Claude</span><span>↗</span></a>
+          <a class="site-launch" href="https://gemini.google.com/" target="_blank" rel="noopener"><span>Gemini</span><span>↗</span></a>
+        </div>
+        <div class="btn-row" style="margin-top:10px">
+          <input id="custom-launch-url" type="text" placeholder="Atau ketik alamat situs lain (mis. https://poe.com)" style="flex:2 1 180px" />
+          <button id="open-custom-url-btn" class="btn btn-outline" type="button" style="flex:1 1 90px">Buka Situs ↗</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 2: KERANJANG HASIL & KONVERSI UNIVERSAL -->
+    <div id="tab-converter" class="panel">
+      <div class="card">
+        <h2>1. Keranjang &amp; Ekstraktor Semua Cookie (.HAR / JSON / Hotcleaner / cURL)</h2>
+        <div class="hint">
+          Cookie yang dikirim dari <b>Tombol Melayang / Bookmarklet</b> otomatis terkumpul &amp; digabungkan lintas domain di sini! Anda juga bisa memilih file <b>.HAR</b> (dari aplikasi <i>Stream</i> iOS), <b>JSON</b>, <b>Backup Hotcleaner v2</b>, <b>cookies.txt</b>, atau menempel teks <b>cURL / HTTP Header</b>:
         </div>
 
         <label class="file-label">
           <input id="file-input" type="file" accept=".json,.txt,.har,.log,*/*" />
-          <span>📂 Pilih File (.har / .json / cookies.txt) dari HP</span>
+          <span>📂 Pilih File Cookie / .HAR (Stream iOS / Browser)</span>
         </label>
 
-        <textarea id="raw-input" placeholder="Atau tempel teks JSON / HAR / Netscape / cURL / Cookie: a=1; b=2 di sini..."></textarea>
+        <textarea id="raw-input" placeholder="Tempel teks Cookie / JSON / HAR / Netscape / cURL di sini..."></textarea>
 
         <div class="btn-row">
-          <button id="paste-btn" class="btn btn-outline" type="button">📋 Tempel Papan Klip</button>
+          <button id="paste-btn" class="btn btn-outline" type="button">📋 Tempel &amp; Gabungkan</button>
           <button id="parse-btn" class="btn btn-blue" type="button">⚡ Ekstrak Semua Cookie</button>
-          <button id="clear-btn" class="btn btn-outline" type="button">Bersihkan</button>
+          <button id="clear-btn" class="btn btn-outline" type="button">Kosongkan</button>
         </div>
         <div id="parse-alert" class="alert"></div>
       </div>
 
       <div class="card">
-        <h2>2. Filter Domain &amp; Hasil Siap Pakai</h2>
-        <div class="hint">Secara bawaan mengambil <b>SEMUA Cookie dari seluruh domain</b>. Ketuk chip di bawah jika ingin menyaring platform tertentu:</div>
+        <h2>2. Saring Domain &amp; Salin untuk MultiMuse</h2>
+        <div class="hint">Bawaan: mengambil <b>SEMUA Cookie dari seluruh domain</b> yang terkumpul:</div>
 
         <div id="domain-chips" class="chips">
           <button class="chip active" data-filter="" type="button">🌐 Semua Cookie (Semua Domain)</button>
@@ -278,7 +346,7 @@
           <button class="chip" data-filter="google.com" type="button">Gemini / Google</button>
         </div>
 
-        <input id="custom-filter" type="text" placeholder="Atau ketik filter domain sendiri (pisahkan koma, kosongkan untuk ambil semua)" />
+        <input id="custom-filter" type="text" placeholder="Filter domain opsional (pisahkan koma, kosongkan untuk ambil semua)" />
 
         <div class="btn-row" style="margin-top:10px">
           <select id="out-format">
@@ -290,7 +358,7 @@
 
         <div id="cookie-preview" class="cookie-list" style="display:none"></div>
 
-        <textarea id="out-box" readonly style="margin-top:10px" placeholder="Hasil semua cookie yang bersih & siap ditempel ke MultiMuse akan muncul di sini..."></textarea>
+        <textarea id="out-box" readonly style="margin-top:10px" placeholder="Hasil semua cookie siap tempel ke MultiMuse muncul di sini..."></textarea>
 
         <div class="btn-row">
           <button id="copy-out-btn" class="btn btn-green" type="button">✅ Salin Hasil untuk MultiMuse</button>
@@ -299,82 +367,58 @@
       </div>
     </div>
 
-    <!-- TAB 2: ANDROID -->
-    <div id="tab-android" class="panel">
+    <!-- TAB 3: PANDUAN LENGKAP ANDROID & IOS -->
+    <div id="tab-guide" class="panel">
       <div class="card">
-        <h2>Cara 1: Langsung di Dalam Aplikasi MultiMuse v0.5.2 (Tanpa Browser Lain!)</h2>
-        <div class="hint">Untuk login Email/OTP, Apple, Facebook, atau situs AI apa pun langsung di dalam MultiMuse Android:</div>
+        <h2>🤖 Ringkasan Terbaik untuk HP Android</h2>
         <ol class="step-list">
-          <li>Buka <b>MultiMuse v0.5.2+</b> → ketuk <b>+ Tambah Akun</b> (atau menu <b>Saya → Browser Pengambil Cookie</b>).</li>
-          <li>Ketuk tombol <b>🍪 Ambil Cookie via Browser Mini</b>.</li>
-          <li>Login ke situs tujuan (bisa buka beberapa situs sekaligus, mis. <code>muse.ai</code> lalu <code>meta.com</code>).</li>
-          <li>Ketuk <b>Ambil Semua Cookie</b> → seluruh cookie (termasuk <code>HttpOnly</code>!) otomatis masuk ke kotak Impor Cookie atau disalin ke clipboard!</li>
+          <li><b>Tanpa Browser Tambahan</b>: Gunakan aplikasi <b>MultiMuse v0.5.2+</b> → ketuk tombol <b>Ambil Semua Cookie (Browser)</b> di halaman Tambah Akun atau menu Saya.</li>
+          <li><b>Jika Login Wajib via Google OAuth</b>: Pasang <b>Mise Browser</b> atau <b>Kiwi Browser</b> → unduh &amp; pasang <code>multimuse-cookie-grabber.zip</code> dari tab <b>🍪 Ambil Cookie</b> → login di <code>muse.ai</code> → ketuk ekstensi <b>MultiMuse Cookie Grabber</b> → <b>Salin Cookie Situs Ini (+ Terkait)</b>.</li>
+          <li><i>Penting</i>: Setelah menyalin Cookie, <b>jangan tekan Log Out</b> di browser (cukup tutup tabnya agar sesi tidak dicabut server).</li>
         </ol>
       </div>
 
       <div class="card">
-        <h2>Cara 2: Ekstensi Resmi MultiMuse Cookie Grabber (Untuk Login Google OAuth)</h2>
-        <div class="hint">
-          Bebas iklan, tidak mental ke <code>hotcleaner.com</code>, dan mengambil <b>100% semua Cookie termasuk HttpOnly &amp; multi-domain</b> sekali ketuk!
-        </div>
-        <div class="btn-row">
-          <a class="btn btn-green" href="./multimuse-cookie-grabber.zip" download="multimuse-cookie-grabber.zip">⬇️ Unduh Ekstensi MultiMuse (.zip)</a>
-        </div>
-        <ol class="step-list" style="margin-top:12px">
-          <li>Instal <b>Mise Browser</b>, <b>Lemur Browser</b>, atau <b>Kiwi Browser</b> dari Play Store di HP Android Anda.</li>
-          <li>Buka menu browser (<code>⋮</code>) → <b>Extensions</b> (Ekstensi) → aktifkan sakelar <b>Developer mode</b> di kanan atas.</li>
-          <li>Ketuk tombol <b>+ (from .zip/.crx/.user.js)</b> lalu pilih file <code>multimuse-cookie-grabber.zip</code> yang baru diunduh.</li>
-          <li>Buka situs AI (mis. <code>https://muse.ai</code>) dan login via Google sampai masuk ke ruang chat.</li>
-          <li>Ketuk menu browser (<code>⋮</code>) → <b>MultiMuse Cookie Grabber</b> → ketuk <b>Salin Cookie Situs Ini (+ Terkait)</b> atau <b>Ambil SEMUA Cookie Browser</b>.</li>
-          <li>Tutup tab browser (<b>jangan</b> klik Log Out), lalu langsung <b>Tempel</b> di MultiMuse!</li>
-        </ol>
-      </div>
-    </div>
-
-    <!-- TAB 3: IOS -->
-    <div id="tab-ios" class="panel">
-      <div class="card">
-        <h2>Cara 1: Browser Pengambil Cookie Bawaan MultiMuse iOS (.ipa)</h2>
-        <div class="hint">Di iOS, mesin WebKit bawaan MultiMuse mampu membaca <b>100% seluruh Cookie (termasuk HttpOnly)</b> lintas semua domain secara langsung:</div>
+        <h2>🍎 Ringkasan Terbaik untuk iPhone / iOS</h2>
         <ol class="step-list">
-          <li>Buka <b>MultiMuse v0.5.2+</b> di iPhone/iPad → buka <b>+ Tambah Akun</b>.</li>
-          <li>Ketuk tombol <b>🍪 Ambil Cookie via Browser Mini</b>.</li>
-          <li>Login ke situs AI tujuan, lalu ketuk <b>Ambil Semua Cookie</b> (atau <b>Salin Semua Cookie JSON</b>).</li>
+          <li><b>Langsung di MultiMuse iOS v0.5.2+ (.ipa)</b>: Buka tombol <b>Ambil Semua Cookie (Browser)</b> → login → ketuk <b>Pakai Semua Cookie</b> (mengambil penuh semua cookie termasuk <code>HttpOnly</code>).</li>
+          <li><b>Dari Safari iOS (Termasuk HttpOnly via aplikasi gratis "Stream")</b>:
+            Instal <b>Stream</b> dari App Store → ketuk <b>Sniff Now</b> → refresh situs AI di Safari → kembali ke Stream → <b>Stop</b> → <b>Sniff History → Export HAR</b> → unggah file <code>.har</code> di tab <b>⚡ Hasil &amp; Konversi</b> halaman ini!</li>
+          <li><b>Tombol Melayang di Safari iOS</b>: Instal ekstensi Safari gratis <b>Stay</b> dari App Store, lalu ketuk tombol <b>Pasang Userscript (.user.js)</b> pada tab <b>🍪 Ambil Cookie</b>.</li>
         </ol>
-      </div>
-
-      <div class="card">
-        <h2>Cara 2: Ambil Semua Cookie Safari iOS via Aplikasi Gratis "Stream" (.HAR)</h2>
-        <div class="hint">Jika akun Anda sudah login di Safari iOS (termasuk Google OAuth) dan butuh mengambil semua cookie <code>HttpOnly</code> tanpa PC:</div>
-        <ol class="step-list">
-          <li>Instal aplikasi gratis <b>Stream</b> dari App Store di iPhone Anda.</li>
-          <li>Buka Stream → ketuk <b>Sniff Now</b> (izinkan profil VPN lokal &amp; pasang/percaya sertifikat CA lokalnya jika diminta untuk HTTPS).</li>
-          <li>Buka Safari, muat ulang halaman situs AI yang sudah login (mis. <code>muse.ai</code>), lalu kembali ke Stream dan ketuk <b>Stop</b>.</li>
-          <li>Buka <b>Sniff History</b> → pilih sesi tadi → ketuk <b>Export HAR</b> (atau salin teks Request yang memuat <code>Cookie:</code>).</li>
-          <li>Buka kembali halaman <b>MultiMuse Cookie Studio</b> ini → tab <b>Ekstrak &amp; Konversi</b> → pilih file <code>.har</code> tersebut → ketuk <b>Salin Hasil untuk MultiMuse</b>!</li>
-        </ol>
-      </div>
-
-      <div class="card">
-        <h2>Cara 3: Bookmarklet Safari / Chrome 1-Klik (Cookie Non-HttpOnly)</h2>
-        <div class="hint">Untuk menyalin cepat cookie JavaScript standar langsung dari tab Safari/Chrome mana saja:</div>
-        <textarea id="bm-code" readonly style="min-height:74px">javascript:(()=>{const h=location.hostname;const list=document.cookie.split(';').map(s=>s.trim()).filter(Boolean).map(p=>{const i=p.indexOf('=');return i>0?{domain:h,name:p.slice(0,i),value:p.slice(i+1),path:'/',secure:location.protocol==='https:',httpOnly:false}:null}).filter(Boolean);if(!list.length){alert('Tidak ada cookie JS terbaca di '+h+' (cookie login mungkin HttpOnly, gunakan Browser Mini MultiMuse atau Stream HAR).');return;}const j=JSON.stringify(list,null,2);navigator.clipboard.writeText(j).then(()=>alert('Berhasil menyalin '+list.length+' cookie dari '+h+'!')).catch(()=>prompt('Salin JSON Cookie berikut:',j));})();</textarea>
-        <div class="btn-row">
-          <button id="copy-bm-btn" class="btn btn-blue" type="button">📋 Salin Kode Bookmarklet</button>
-        </div>
       </div>
     </div>
   </div>
 
   <script>
-    // Tab switcher
+    const STUDIO_BASE = location.origin + location.pathname;
+    const SMART_BOOKMARKLET = `javascript:(()=>{const h=location.hostname;const raw=document.cookie||'';const list=raw.split(';').map(s=>s.trim()).filter(Boolean).map(p=>{const i=p.indexOf('=');return i>0?{domain:'.'+h.replace(/^www\\./i,''),name:p.slice(0,i),value:p.slice(i+1),path:'/',secure:location.protocol==='https:',httpOnly:false,sameSite:'Lax'}:null}).filter(Boolean);if(!list.length){alert('Cookie JS di '+h+' kosong atau bersifat HttpOnly. Gunakan tombol Ambil Semua Cookie (Browser) di aplikasi MultiMuse v0.5.2+, ekstensi .zip Android, atau Stream HAR di iOS.');return;}const j=JSON.stringify(list);const b=btoa(encodeURIComponent(j).replace(/%([0-9A-F]{2})/g,(_,p)=>String.fromCharCode(parseInt(p,16))));window.open('${STUDIO_BASE}#grab='+encodeURIComponent(b),'_blank');})();`;
+
+    function switchTab(name) {
+      document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === name));
+      document.querySelectorAll(".panel").forEach((p) => p.classList.toggle("active", p.id === "tab-" + name));
+    }
+
     document.querySelectorAll(".tab-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
-      });
+      btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+    });
+
+    document.getElementById("open-custom-url-btn").addEventListener("click", () => {
+      let u = document.getElementById("custom-launch-url").value.trim();
+      if (!u) return;
+      if (!/^https?:\/\//i.test(u)) u = "https://" + u;
+      window.open(u, "_blank", "noopener");
+    });
+
+    document.getElementById("copy-smart-bm-btn").addEventListener("click", async () => {
+      const box = document.getElementById("bm-status");
+      try {
+        await navigator.clipboard.writeText(SMART_BOOKMARKLET);
+        box.textContent = "✅ Kode Bookmarklet disalin! Simpan halaman apa saja sebagai Bookmark di Safari/Chrome, ubah URL bookmark tersebut lalu tempel kode ini. Saat dibuka di situs AI, cookie otomatis dikirim ke sini!";
+        box.className = "alert ok";
+      } catch {
+        prompt("Salin kode Bookmarklet berikut:", SMART_BOOKMARKLET);
+      }
     });
 
     let extractedCookies = [];
@@ -390,6 +434,12 @@
       el.textContent = msg;
       el.className = "alert " + kind;
       el.style.display = "block";
+    }
+
+    function decodeBase64Utf8(b64) {
+      const bin = atob(b64);
+      const pct = Array.from(bin, (ch) => "%" + ch.charCodeAt(0).toString(16).padStart(2, "0")).join("");
+      return decodeURIComponent(pct);
     }
 
     function normalizeCookieObj(obj, fallbackDomain = "") {
@@ -497,7 +547,6 @@
       if (!text) return [];
       const results = [];
 
-      // 1. JSON (Array, {cookies:[...]}, Hotcleaner {url,version,data}, or HAR {log:{entries:[...]}})
       if (text.startsWith("[") || text.startsWith("{")) {
         try {
           const val = JSON.parse(text);
@@ -511,7 +560,7 @@
             if (typeof val.url === "string") {
               try { fallbackHost = new URL(val.url).hostname; } catch {}
               if (/hotcleaner\.com/i.test(val.url)) {
-                sourceWarning = "PERHATIAN: File ini diekspor saat berada di halaman ekstensi hotcleaner.com, BUKAN di tab situs AI (seperti muse.ai)! Buka tab situs AI tujuan lalu ambil ulang.";
+                sourceWarning = "PERHATIAN: Data ini diekspor saat berada di halaman ekstensi hotcleaner.com, BUKAN tab situs AI (seperti muse.ai)! Gunakan Ekstensi Resmi MultiMuse atau Browser Mini MultiMuse v0.5.2+ di tab 'Ambil Cookie'.";
               }
             }
             if (Array.isArray(val.cookies)) {
@@ -527,7 +576,6 @@
             } else if (typeof val.data === "string" && val.version === 2) {
               throw new Error("ENCRYPTED_HOTCLEANER");
             } else if (val.log && Array.isArray(val.log.entries)) {
-              // HAR archive! Extract ALL request & response cookies + headers across all domains!
               for (const entry of val.log.entries) {
                 let host = "";
                 try { host = new URL(entry?.request?.url || "").hostname; } catch {}
@@ -540,9 +588,7 @@
                   if (c) results.push(c);
                 }
                 for (const h of (entry?.request?.headers || [])) {
-                  if (/^cookie$/i.test(h?.name || "")) {
-                    results.push(...parseCookieHeaderPairs(h.value || "", host));
-                  }
+                  if (/^cookie$/i.test(h?.name || "")) results.push(...parseCookieHeaderPairs(h.value || "", host));
                 }
                 for (const h of (entry?.response?.headers || [])) {
                   if (/^set-cookie$/i.test(h?.name || "")) {
@@ -552,7 +598,6 @@
                 }
               }
             } else {
-              // Check if dictionary of domain -> cookies array, or key->value map
               for (const [k, v] of Object.entries(val)) {
                 if (Array.isArray(v)) {
                   for (const item of v) {
@@ -565,7 +610,7 @@
           }
         } catch (e) {
           if (e && e.message === "ENCRYPTED_HOTCLEANER") {
-            setAlert("Backup Hotcleaner ini terkunci password/enkripsi. Saat menekan Export di ekstensi, kosongkan password atau pilih JSON / Netscape biasa (atau gunakan Ekstensi Resmi MultiMuse di tab HP Android).", "err");
+            setAlert("Backup Hotcleaner ini terkunci password. Gunakan Ekstensi Resmi MultiMuse di tab 'Ambil Cookie' agar langsung mendapat JSON bersih.", "err");
             return [];
           }
         }
@@ -573,7 +618,6 @@
 
       if (results.length > 0) return deduplicateCookies(results);
 
-      // 2. Netscape cookies.txt
       const lines = text.split(/\r?\n/);
       const isNetscape = lines.some((l) => {
         const t = l.trim().replace(/^#HttpOnly_/, "");
@@ -588,9 +632,7 @@
           if (eff.startsWith("#HttpOnly_")) {
             httpOnly = true;
             eff = eff.slice(10);
-          } else if (eff.startsWith("#")) {
-            continue;
-          }
+          } else if (eff.startsWith("#")) continue;
           const parts = eff.split("\t");
           if (parts.length < 7) continue;
           const exp = Number(parts[4].trim()) || undefined;
@@ -609,7 +651,6 @@
         return deduplicateCookies(results);
       }
 
-      // 3. cURL command (-H 'cookie: ...' or -b '...') or Raw HTTP dump (Host: ... Cookie: ... Set-Cookie: ...)
       let detectedHost = "";
       const urlMatch = text.match(/https?:\/\/([a-zA-Z0-9.-]+)/);
       if (urlMatch) detectedHost = urlMatch[1].toLowerCase();
@@ -622,16 +663,14 @@
         results.push(...parseCookieHeaderPairs(m[1], detectedHost));
       }
       for (const line of lines) {
-        if (/^\s*cookie\s*:/i.test(line)) {
-          results.push(...parseCookieHeaderPairs(line, detectedHost));
-        } else if (/^\s*set-cookie\s*:/i.test(line)) {
+        if (/^\s*cookie\s*:/i.test(line)) results.push(...parseCookieHeaderPairs(line, detectedHost));
+        else if (/^\s*set-cookie\s*:/i.test(line)) {
           const sc = parseSetCookieHeader(line, detectedHost);
           if (sc) results.push(sc);
         }
       }
       if (results.length > 0) return deduplicateCookies(results);
 
-      // 4. Plain Cookie header string: a=1; b=2
       return deduplicateCookies(parseCookieHeaderPairs(text, detectedHost));
     }
 
@@ -671,7 +710,7 @@
         previewEl.style.display = "none";
         outBox.value = "";
         if (extractedCookies.length > 0) {
-          setAlert(`Tidak ada cookie yang cocok dengan filter domain "${rawFilter}". Ketuk 'Semua Cookie (Semua Domain)' untuk melihat ${extractedCookies.length} cookie yang ditemukan.`, "warn");
+          setAlert(`Tidak ada cookie untuk filter "${rawFilter}". Ketuk 'Semua Cookie (Semua Domain)' untuk melihat ${extractedCookies.length} cookie.`, "warn");
         }
         return;
       }
@@ -723,32 +762,64 @@
       if (sourceWarning) {
         setAlert(sourceWarning, "warn");
       } else {
-        setAlert(`Berhasil mengekstrak ${filtered.length} cookie (${httpOnlyCnt} HttpOnly) dari ${domCnt} domain! Ketuk 'Salin Hasil untuk MultiMuse'.`, "ok");
+        setAlert(`Terkumpul ${filtered.length} cookie (${httpOnlyCnt} HttpOnly) dari ${domCnt} domain! Ketuk 'Salin Hasil untuk MultiMuse'.`, "ok");
       }
     }
 
-    function runExtract() {
+    function runExtract(mergeWithExisting = false) {
       const raw = document.getElementById("raw-input").value;
       if (!raw.trim()) {
         setAlert("Silakan pilih file atau tempel teks cookie terlebih dahulu.", "err");
         return;
       }
-      extractedCookies = parseAnyCookieInput(raw);
-      if (!extractedCookies.length) {
+      const newlyParsed = parseAnyCookieInput(raw);
+      if (!newlyParsed.length) {
         const el = document.getElementById("parse-alert");
         if (!el.classList.contains("err")) {
-          setAlert("Tidak ditemukan cookie yang valid dari teks tersebut. Pastikan Anda menempel JSON, HAR, Netscape, cURL, atau Cookie Header.", "err");
+          setAlert("Tidak ditemukan cookie yang valid dari input tersebut.", "err");
         }
-        document.getElementById("cookie-preview").style.display = "none";
-        document.getElementById("out-box").value = "";
         return;
       }
+      extractedCookies = mergeWithExisting
+        ? deduplicateCookies([...extractedCookies, ...newlyParsed])
+        : newlyParsed;
+      try {
+        sessionStorage.setItem("mm_cookie_basket", JSON.stringify(extractedCookies));
+      } catch {}
       renderFilteredOutput();
     }
 
-    document.getElementById("parse-btn").addEventListener("click", runExtract);
+    // Check incoming #grab=<base64> from Userscript or Smart Bookmarklet!
+    (function checkIncomingGrabHash() {
+      try {
+        const saved = sessionStorage.getItem("mm_cookie_basket");
+        if (saved) extractedCookies = JSON.parse(saved) || [];
+      } catch {}
+      if (location.hash.startsWith("#grab=")) {
+        try {
+          const b64 = decodeURIComponent(location.hash.slice(6));
+          const jsonText = decodeBase64Utf8(b64);
+          const incoming = parseAnyCookieInput(jsonText);
+          if (incoming.length) {
+            extractedCookies = deduplicateCookies([...extractedCookies, ...incoming]);
+            sessionStorage.setItem("mm_cookie_basket", JSON.stringify(extractedCookies));
+            document.getElementById("raw-input").value = JSON.stringify(extractedCookies, null, 2);
+            history.replaceState(null, "", location.pathname);
+            switchTab("converter");
+            renderFilteredOutput();
+            return;
+          }
+        } catch {}
+      }
+      if (extractedCookies.length) {
+        document.getElementById("raw-input").value = JSON.stringify(extractedCookies, null, 2);
+        renderFilteredOutput();
+      }
+    })();
+
+    document.getElementById("parse-btn").addEventListener("click", () => runExtract(false));
     document.getElementById("raw-input").addEventListener("input", () => {
-      if (document.getElementById("raw-input").value.trim().length > 5) runExtract();
+      if (document.getElementById("raw-input").value.trim().length > 5) runExtract(false);
     });
 
     document.getElementById("file-input").addEventListener("change", (ev) => {
@@ -757,7 +828,7 @@
       const reader = new FileReader();
       reader.onload = () => {
         document.getElementById("raw-input").value = String(reader.result || "");
-        runExtract();
+        runExtract(true);
       };
       reader.readAsText(f);
     });
@@ -766,9 +837,9 @@
       try {
         const txt = await navigator.clipboard.readText();
         document.getElementById("raw-input").value = txt;
-        runExtract();
+        runExtract(true);
       } catch {
-        setAlert("Izin baca clipboard ditolak browser. Tekan tahan di dalam kotak teks lalu pilih Tempel (Paste).", "warn");
+        setAlert("Tekan tahan di dalam kotak teks lalu pilih Tempel (Paste).", "warn");
       }
     });
 
@@ -777,6 +848,7 @@
       document.getElementById("out-box").value = "";
       document.getElementById("cookie-preview").style.display = "none";
       extractedCookies = [];
+      try { sessionStorage.removeItem("mm_cookie_basket"); } catch {}
       setAlert("");
     });
 
@@ -812,7 +884,7 @@
       const val = document.getElementById("out-box").value;
       if (!val) return setAlert("Belum ada hasil cookie untuk disalin.", "err");
       await copyWithFallback(val, "out-box");
-      setAlert("✅ Berhasil disalin! Sekarang buka MultiMuse → tempel di kotak Impor Cookie → ketuk Buat dan Buka.", "ok");
+      setAlert("✅ Berhasil disalin! Buka MultiMuse → tempel di kotak Impor Cookie → ketuk Buat dan Buka.", "ok");
     });
 
     document.getElementById("download-out-btn").addEventListener("click", () => {
@@ -827,12 +899,6 @@
       a.download = `multimuse-cookies.${ext}`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(u), 1000);
-    });
-
-    document.getElementById("copy-bm-btn").addEventListener("click", async () => {
-      const val = document.getElementById("bm-code").value;
-      await copyWithFallback(val, "bm-code");
-      alert("Kode Bookmarklet berhasil disalin! Buat Bookmark baru di Safari/Chrome lalu tempel kode ini pada kolom URL/Alamat.");
     });
   </script>
 </body>
