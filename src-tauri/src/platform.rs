@@ -1931,77 +1931,206 @@ pub fn parse_imported_cookies(
 ) -> Result<Vec<ImportedCookieSpec>, String> {
   let trimmed = raw.trim();
   if trimmed.is_empty() {
-    return Err("请先粘贴要导入的 Cookie 内容".to_string());
+    return Err("Silakan tempel isi Cookie yang ingin diimpor terlebih dahulu".to_string());
   }
 
   let mut out = Vec::new();
   let mut seen = std::collections::HashMap::new();
 
-  if trimmed.starts_with('[') || trimmed.starts_with('{') {
-    let val: serde_json::Value = serde_json::from_str(trimmed)
-      .map_err(|_| "JSON 格式 Cookie 无法解析，请检查是否复制完整".to_string())?;
-    let arr = if let Some(list) = val.as_array() {
-      list.as_slice()
-    } else if let Some(list) = val.get("cookies").and_then(|v| v.as_array()) {
-      list.as_slice()
-    } else {
-      return Err("JSON Cookie 必须是数组或包含 cookies 数组的对象".to_string());
+  let push_json_cookie_obj = |obj: &serde_json::Map<String, serde_json::Value>,
+                              fallback_domain: Option<&str>,
+                              out_ref: &mut Vec<ImportedCookieSpec>,
+                              seen_ref: &mut std::collections::HashMap<(String, String, String), usize>| {
+    let Some(name) = obj
+      .get("name")
+      .or_else(|| obj.get("Name"))
+      .or_else(|| obj.get("key"))
+      .and_then(|v| v.as_str())
+    else {
+      return;
     };
-    for item in arr {
-      let Some(obj) = item.as_object() else {
-        continue;
-      };
-      let Some(name) = obj.get("name").and_then(|v| v.as_str()) else {
-        continue;
-      };
-      let Some(value) = obj.get("value").and_then(|v| v.as_str()) else {
-        continue;
-      };
-      let exp_val = obj
-        .get("expirationDate")
-        .or_else(|| obj.get("expires"))
-        .or_else(|| obj.get("expiry"));
-      let max_age_secs = if let Some(exp_secs) = exp_val.and_then(parse_cookie_expiry_secs) {
-        if exp_secs <= now_secs {
-          continue;
+    let Some(value) = obj
+      .get("value")
+      .or_else(|| obj.get("Value"))
+      .and_then(|v| v.as_str())
+    else {
+      return;
+    };
+    let exp_val = obj
+      .get("expirationDate")
+      .or_else(|| obj.get("expires"))
+      .or_else(|| obj.get("expiry"));
+    let max_age_secs = if let Some(exp_secs) = exp_val.and_then(parse_cookie_expiry_secs) {
+      if exp_secs <= now_secs {
+        return;
+      }
+      Some((exp_secs - now_secs).clamp(60, 365 * 86_400))
+    } else {
+      None
+    };
+    let domain = obj
+      .get("domain")
+      .or_else(|| obj.get("Domain"))
+      .or_else(|| obj.get("host"))
+      .and_then(|v| v.as_str())
+      .or(fallback_domain);
+    let force_domain_cookie = obj
+      .get("hostOnly")
+      .or_else(|| obj.get("host_only"))
+      .and_then(|v| v.as_bool())
+      == Some(false);
+    let path = obj
+      .get("path")
+      .or_else(|| obj.get("Path"))
+      .and_then(|v| v.as_str());
+    let secure = obj.get("secure").and_then(|v| v.as_bool()).unwrap_or(true);
+    let http_only = obj
+      .get("httpOnly")
+      .or_else(|| obj.get("http_only"))
+      .or_else(|| obj.get("HttpOnly"))
+      .and_then(|v| v.as_bool())
+      .unwrap_or(false);
+    let same_site = normalize_same_site(
+      obj
+        .get("sameSite")
+        .or_else(|| obj.get("same_site"))
+        .and_then(|v| v.as_str()),
+    );
+    push_validated_imported_cookie(
+      out_ref,
+      seen_ref,
+      default_host,
+      allowed_hosts,
+      name,
+      value,
+      domain,
+      force_domain_cookie,
+      path,
+      secure,
+      http_only,
+      same_site,
+      max_age_secs,
+    );
+  };
+
+  if trimmed.starts_with('[') || trimmed.starts_with('{') {
+    let val: serde_json::Value = serde_json::from_str(trimmed).map_err(|_| {
+      "Format JSON Cookie tidak dapat diurai; pastikan seluruh teks JSON tersalin lengkap".to_string()
+    })?;
+
+    let mut fallback_url_host: Option<String> = None;
+    if let Some(raw_u) = val.get("url").and_then(|v| v.as_str()) {
+      if raw_u.to_ascii_lowercase().contains("hotcleaner.com") {
+        return Err(
+          "Cookie yang ditempel berasal dari halaman ekstensi hotcleaner.com, bukan situs AI tujuan. Buka tab situs AI lalu ambil ulang (atau gunakan tombol 'Ambil Semua Cookie').".to_string()
+        );
+      }
+      if let Ok(parsed) = url::Url::parse(raw_u) {
+        if let Some(h) = parsed.host_str() {
+          fallback_url_host = Some(h.to_string());
         }
-        Some((exp_secs - now_secs).clamp(60, 365 * 86_400))
-      } else {
-        None
-      };
-      let domain = obj.get("domain").and_then(|v| v.as_str());
-      let force_domain_cookie = obj
-        .get("hostOnly")
-        .or_else(|| obj.get("host_only"))
-        .and_then(|v| v.as_bool())
-        == Some(false);
-      let path = obj.get("path").and_then(|v| v.as_str());
-      let secure = obj.get("secure").and_then(|v| v.as_bool()).unwrap_or(true);
-      let http_only = obj
-        .get("httpOnly")
-        .or_else(|| obj.get("http_only"))
-        .and_then(|v| v.as_bool())
-        .unwrap_or(false);
-      let same_site = normalize_same_site(
-        obj
-          .get("sameSite")
-          .or_else(|| obj.get("same_site"))
-          .and_then(|v| v.as_str()),
+      }
+    }
+
+    if let Some(list) = val.as_array() {
+      for item in list {
+        if let Some(obj) = item.as_object() {
+          push_json_cookie_obj(obj, fallback_url_host.as_deref(), &mut out, &mut seen);
+        }
+      }
+    } else if let Some(list) = val
+      .get("cookies")
+      .or_else(|| val.get("data"))
+      .and_then(|v| v.as_array())
+    {
+      for item in list {
+        if let Some(obj) = item.as_object() {
+          push_json_cookie_obj(obj, fallback_url_host.as_deref(), &mut out, &mut seen);
+        }
+      }
+    } else if val.get("data").and_then(|v| v.as_str()).is_some() {
+      return Err(
+        "Backup Cookie ini terenkripsi/terkunci password. Ekspor ulang sebagai JSON biasa tanpa password, atau gunakan tombol 'Ambil Semua Cookie'.".to_string()
       );
-      push_validated_imported_cookie(
-        &mut out,
-        &mut seen,
-        default_host,
-        allowed_hosts,
-        name,
-        value,
-        domain,
-        force_domain_cookie,
-        path,
-        secure,
-        http_only,
-        same_site,
-        max_age_secs,
+    } else if let Some(entries) = val
+      .get("log")
+      .and_then(|l| l.get("entries"))
+      .and_then(|e| e.as_array())
+    {
+      // HAR (HTTP Archive) support for iOS Stream / Safari / Chrome DevTools
+      for entry in entries {
+        let entry_host = entry
+          .get("request")
+          .and_then(|r| r.get("url"))
+          .and_then(|u| u.as_str())
+          .and_then(|u| url::Url::parse(u).ok())
+          .and_then(|u| u.host_str().map(str::to_string));
+        for key_path in [("request", "cookies"), ("response", "cookies")] {
+          if let Some(cks) = entry
+            .get(key_path.0)
+            .and_then(|p| p.get(key_path.1))
+            .and_then(|c| c.as_array())
+          {
+            for item in cks {
+              if let Some(obj) = item.as_object() {
+                push_json_cookie_obj(obj, entry_host.as_deref(), &mut out, &mut seen);
+              }
+            }
+          }
+        }
+        if let Some(hdrs) = entry
+          .get("request")
+          .and_then(|r| r.get("headers"))
+          .and_then(|h| h.as_array())
+        {
+          for hdr in hdrs {
+            let h_name = hdr.get("name").and_then(|v| v.as_str()).unwrap_or("");
+            if h_name.eq_ignore_ascii_case("cookie") {
+              if let Some(h_val) = hdr.get("value").and_then(|v| v.as_str()) {
+                for seg in h_val.split(';') {
+                  if let Some((rn, rv)) = seg.trim().split_once('=') {
+                    push_validated_imported_cookie(
+                      &mut out,
+                      &mut seen,
+                      default_host,
+                      allowed_hosts,
+                      rn,
+                      rv.trim(),
+                      entry_host.as_deref(),
+                      false,
+                      Some("/"),
+                      true,
+                      false,
+                      Some("lax".to_string()),
+                      Some(30 * 86_400),
+                    );
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    } else if let Some(map_obj) = val.as_object() {
+      let mut any_array = false;
+      for (dom_key, sub_val) in map_obj {
+        if let Some(arr) = sub_val.as_array() {
+          any_array = true;
+          for item in arr {
+            if let Some(obj) = item.as_object() {
+              push_json_cookie_obj(obj, Some(dom_key.as_str()), &mut out, &mut seen);
+            }
+          }
+        }
+      }
+      if !any_array {
+        return Err(
+          "Format JSON Cookie harus berupa array [...] atau objek yang memuat daftar cookies / data / HAR".to_string()
+        );
+      }
+    } else {
+      return Err(
+        "Format JSON Cookie harus berupa array [...] atau objek yang memuat daftar cookies / data / HAR".to_string()
       );
     }
   } else {
@@ -2067,53 +2196,117 @@ pub fn parse_imported_cookies(
         );
       }
     } else {
-      for segment in trimmed.split([';', '\r', '\n']) {
-        let mut s = segment.trim();
-        if s.is_empty() {
-          continue;
+      // Support cURL (-H 'cookie: ...' / -b '...') and raw HTTP request headers (Cookie: ...) as well as plain a=1; b=2
+      let mut candidate_cookie_lines: Vec<&str> = Vec::new();
+      for line in trimmed.lines() {
+        let l = line.trim();
+        if l.len() >= 7 && l[..7].eq_ignore_ascii_case("cookie:") {
+          candidate_cookie_lines.push(l[7..].trim());
         }
-        if s.len() >= 7 && s[..7].eq_ignore_ascii_case("cookie:") {
-          s = s[7..].trim();
+      }
+      // Check cURL -H 'cookie: ...' or -b '...'
+      if candidate_cookie_lines.is_empty()
+        && (trimmed.contains("curl ") || trimmed.contains("-H ") || trimmed.contains("--header ") || trimmed.contains("-b ") || trimmed.contains("--cookie "))
+      {
+        let mut cursor = trimmed;
+        while let Some(pos) = cursor.to_ascii_lowercase().find("cookie:") {
+          let after = &cursor[pos + 7..];
+          let quote_end = after.find(['\'', '"', '\r', '\n']).unwrap_or(after.len());
+          let extracted = after[..quote_end].trim();
+          if !extracted.is_empty() {
+            candidate_cookie_lines.push(extracted);
+          }
+          cursor = &after[quote_end..];
         }
-        let Some((raw_name, raw_val)) = s.split_once('=') else {
-          continue;
-        };
-        let name_low = raw_name.trim().to_ascii_lowercase();
-        if matches!(
-          name_low.as_str(),
-          "path"
-            | "domain"
-            | "expires"
-            | "max-age"
-            | "samesite"
-            | "priority"
-            | "partitioned"
-            | "version"
-            | "comment"
-        ) {
-          continue;
+        let mut b_cursor = trimmed;
+        for flag in ["-b ", "--cookie "] {
+          while let Some(pos) = b_cursor.find(flag) {
+            let after = b_cursor[pos + flag.len()..].trim_start();
+            if let Some(q) = after.chars().next().filter(|c| *c == '\'' || *c == '"') {
+              let inner = &after[q.len_utf8()..];
+              if let Some(end_q) = inner.find(q) {
+                candidate_cookie_lines.push(inner[..end_q].trim());
+                b_cursor = &inner[end_q + q.len_utf8()..];
+                continue;
+              }
+            }
+            break;
+          }
         }
-        push_validated_imported_cookie(
-          &mut out,
-          &mut seen,
-          default_host,
-          allowed_hosts,
-          raw_name,
-          raw_val.trim(),
-          None,
-          false,
-          Some("/"),
-          true,
-          false,
-          Some("lax".to_string()),
-          Some(30 * 86_400),
-        );
+      }
+
+      let raw_sources: Vec<&str> = if !candidate_cookie_lines.is_empty() {
+        candidate_cookie_lines
+      } else {
+        trimmed
+          .lines()
+          .filter(|line| {
+            let l = line.trim();
+            if l.is_empty() {
+              return false;
+            }
+            // Skip unrelated HTTP headers like `User-Agent: ...` or `Accept: text/html;q=0.9`
+            if let Some(colon_idx) = l.find(':') {
+              if !l[..colon_idx].trim().eq_ignore_ascii_case("cookie") {
+                if l.find('=').map_or(true, |eq_idx| colon_idx < eq_idx) {
+                  return false;
+                }
+              }
+            }
+            true
+          })
+          .collect()
+      };
+
+      for src_line in raw_sources {
+        for segment in src_line.split([';', '\r', '\n']) {
+          let mut s = segment.trim();
+          if s.is_empty() {
+            continue;
+          }
+          if s.len() >= 7 && s[..7].eq_ignore_ascii_case("cookie:") {
+            s = s[7..].trim();
+          }
+          let Some((raw_name, raw_val)) = s.split_once('=') else {
+            continue;
+          };
+          let name_low = raw_name.trim().to_ascii_lowercase();
+          if matches!(
+            name_low.as_str(),
+            "path"
+              | "domain"
+              | "expires"
+              | "max-age"
+              | "samesite"
+              | "priority"
+              | "partitioned"
+              | "version"
+              | "comment"
+          ) {
+            continue;
+          }
+          push_validated_imported_cookie(
+            &mut out,
+            &mut seen,
+            default_host,
+            allowed_hosts,
+            raw_name,
+            raw_val.trim(),
+            None,
+            false,
+            Some("/"),
+            true,
+            false,
+            Some("lax".to_string()),
+            Some(30 * 86_400),
+          );
+        }
       }
     }
   }
 
   if out.is_empty() {
-    return Err("未解析到适用于当前服务的有效 Cookie，请检查粘贴格式或域名".to_string());
+    return Err("Tidak ditemukan Cookie yang cocok untuk layanan ini. Pastikan Anda mengambil Cookie dari domain layanan yang sesuai.".to_string());
   }
   Ok(out)
 }

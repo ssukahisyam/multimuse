@@ -147,6 +147,17 @@ private struct ScanQrCodeResult: Encodable {
   let cancelled: Bool
 }
 
+private struct GrabBrowserCookiesArgs: Decodable {
+  let initialUrl: String?
+}
+
+private struct GrabBrowserCookiesResult: Encodable {
+  let content: String
+  let cookieCount: Int
+  let domainCount: Int
+  let cancelled: Bool
+}
+
 @_cdecl("init_plugin_account_session")
 func initPlugin() -> Plugin {
   return AccountSessionPlugin()
@@ -915,6 +926,31 @@ public class AccountSessionPlugin: Plugin {
           invoke.resolve(ScanQrCodeResult(content: "", cancelled: true))
         } else {
           invoke.resolve(ScanQrCodeResult(content: content ?? "", cancelled: false))
+        }
+      }
+      presenter.present(vc, animated: true)
+    }
+  }
+
+  @objc public func grabBrowserCookies(_ invoke: Invoke) {
+    let initialUrl = (try? invoke.parseArgs(GrabBrowserCookiesArgs.self))?.initialUrl ?? ""
+    DispatchQueue.main.async { [weak self] in
+      guard let self = self, let presenter = self.resolvePresenterViewController() else {
+        invoke.reject("Tidak dapat membuka Browser Pengambil Cookie")
+        return
+      }
+      let vc = CookieGrabberViewController(initialUrl: initialUrl) { content, cookieCount, domainCount, cancelled, error in
+        if let error = error {
+          invoke.reject(error)
+        } else if cancelled {
+          invoke.resolve(GrabBrowserCookiesResult(content: "", cookieCount: 0, domainCount: 0, cancelled: true))
+        } else {
+          invoke.resolve(GrabBrowserCookiesResult(
+            content: content ?? "",
+            cookieCount: cookieCount,
+            domainCount: domainCount,
+            cancelled: false
+          ))
         }
       }
       presenter.present(vc, animated: true)

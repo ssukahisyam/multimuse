@@ -103,6 +103,7 @@ const APP_COMMANDS: &[&str] = &[
   "stop_lan_sync_share",
   "pull_lan_sync_share",
   "scan_sync_qr_code",
+  "grab_browser_cookies",
   "test_webdav_sync",
   "push_webdav_sync",
   "pull_webdav_sync",

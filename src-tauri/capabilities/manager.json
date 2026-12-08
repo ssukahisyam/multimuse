@@ -111,6 +111,7 @@
     "allow-stop-lan-sync-share",
     "allow-pull-lan-sync-share",
     "allow-scan-sync-qr-code",
+    "allow-grab-browser-cookies",
     "allow-test-webdav-sync",
     "allow-push-webdav-sync",
     "allow-pull-webdav-sync",

@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>MultiMuse Cookie Grabber</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0f172a;
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #10b981;
+      --primary-hover: #059669;
+      --blue: #2563eb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 14px;
+      width: 350px;
+      min-height: 400px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 13px;
+    }
+    .hdr {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .hdr img { width: 28px; height: 28px; border-radius: 7px; }
+    .hdr-title { font-weight: 700; font-size: 15px; }
+    .hdr-sub { font-size: 11px; color: var(--muted); }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 11px;
+      margin-bottom: 10px;
+    }
+    .domain-badge {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(37, 99, 235, 0.2);
+      color: #93c5fd;
+      font-weight: 600;
+      font-size: 12px;
+      margin-top: 4px;
+      word-break: break-all;
+    }
+    .row { display: flex; gap: 8px; margin-top: 8px; }
+    select, input {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1120;
+      color: var(--text);
+      font-size: 12.5px;
+    }
+    button {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: none;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      color: #fff;
+      transition: opacity 0.15s;
+    }
+    button:active { opacity: 0.85; }
+    .btn-green { background: var(--primary); }
+    .btn-green:hover { background: var(--primary-hover); }
+    .btn-blue { background: var(--blue); }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .status {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      display: none;
+      line-height: 1.4;
+    }
+    .status.ok { display: block; background: rgba(16, 185, 129, 0.16); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.35); }
+    .status.err { display: block; background: rgba(239, 68, 68, 0.16); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.35); }
+    textarea {
+      width: 100%;
+      height: 110px;
+      margin-top: 8px;
+      padding: 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0b1120;
+      color: #cbd5e1;
+      font-family: ui-monospace, monospace;
+      font-size: 11px;
+      resize: vertical;
+    }
+    .stats { font-size: 11.5px; color: var(--muted); margin-top: 6px; }
+  </style>
+</head>
+<body>
+  <div class="hdr">
+    <img src="icon128.png" alt="MultiMuse" />
+    <div>
+      <div class="hdr-title">MultiMuse Cookie Grabber</div>
+      <div class="hdr-sub">Ambil Semua Cookie (Termasuk HttpOnly)</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div style="font-size:11.5px;color:var(--muted)">Tab Aktif Saat Ini:</div>
+    <div id="active-domain" class="domain-badge">Mendeteksi...</div>
+    <div class="row">
+      <select id="format-select" title="Format Ekspor">
+        <option value="json">Format: JSON Standar (Rekomendasi MultiMuse)</option>
+        <option value="netscape">Format: Netscape cookies.txt</option>
+        <option value="header">Format: Header String (a=1; b=2)</option>
+      </select>
+    </div>
+    <div class="row">
+      <button id="grab-site-btn" class="btn-green" type="button">Salin Cookie Situs Ini (+ Terkait)</button>
+    </div>
+    <div class="row">
+      <button id="grab-all-btn" class="btn-blue" type="button">Ambil SEMUA Cookie Browser</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <input id="filter-input" type="text" placeholder="Filter domain opsional (mis. muse.ai, meta.com)" />
+    <div id="stats" class="stats">Belum ada cookie diambil.</div>
+    <textarea id="output-box" readonly placeholder="Hasil cookie akan muncul di sini dan otomatis disalin..."></textarea>
+    <div class="row">
+      <button id="copy-again-btn" class="btn-outline" type="button">Salin Teks</button>
+      <button id="download-btn" class="btn-outline" type="button">Unduh File</button>
+    </div>
+    <div id="status-box" class="status"></div>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

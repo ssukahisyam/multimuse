@@ -242,11 +242,39 @@ const BACKEND_EXACT_ID: Readonly<Record<string, string>> = {
   "请至少开启「系统弹窗通知」或「提示音」中的一项": "Aktifkan minimal salah satu dari Notifikasi Sistem atau Suara Notifikasi",
   "系统通知权限未授予，请在系统设置中允许「叠号」发送通知": "Izin notifikasi sistem belum diberikan; izinkan MultiMuse mengirim notifikasi di pengaturan sistem",
   "系统通知权限未授予，请在系统设置中允许「MultiMuse」发送通知": "Izin notifikasi sistem belum diberikan; izinkan MultiMuse mengirim notifikasi di pengaturan sistem",
+  "JSON 格式 Cookie 无法解析，请检查是否复制完整": "Format JSON Cookie tidak dapat diurai; pastikan seluruh teks JSON tersalin lengkap",
+  "JSON Cookie 必须是数组或包含 cookies 数组的对象": "Format JSON Cookie harus berupa array [...] atau objek yang memuat daftar cookies / data",
+  "未解析到适用于当前服务的有效 Cookie，请检查粘贴格式或域名": "Tidak ditemukan Cookie yang cocok untuk layanan ini; periksa format atau domain Cookie",
   "Only the account manager can change the app language": "Hanya manajer akun yang dapat mengubah bahasa aplikasi",
   "Unsupported app language": "Bahasa aplikasi tidak didukung",
 };
 
 const BACKEND_PATTERN_RULES: ReadonlyArray<readonly [RegExp, (...args: string[]) => string]> = [
+  [
+    /^(代理连通|系统网络连通)\s*·\s*(.+?)\s*·\s*延迟\s*(\d+)ms（首连\s*(\d+)ms\s*·\s*HTTP\s*(\d+)）(?:\s*·\s*出口\s*(.+))?$/,
+    (_, kind, host, warm, cold, code, exitIp) =>
+      `${kind === "代理连通" ? "Proksi terhubung" : "Jaringan sistem terhubung"} · ${host} · Latensi ${warm}ms (koneksi awal ${cold}ms · HTTP ${code})${exitIp ? ` · IP keluar ${exitIp}` : ""}`,
+  ],
+  [
+    /^(代理连通|系统网络连通)\s*·\s*(.+?)\s*·\s*首连\s*(\d+)ms\s*\(HTTP\s*(\d+)\)(?:\s*·\s*出口\s*(.+))?$/,
+    (_, kind, host, cold, code, exitIp) =>
+      `${kind === "代理连通" ? "Proksi terhubung" : "Jaringan sistem terhubung"} · ${host} · Koneksi awal ${cold}ms (HTTP ${code})${exitIp ? ` · IP keluar ${exitIp}` : ""}`,
+  ],
+  [
+    /^(代理连通|系统网络连通)\s*·\s*延迟\s*(\d+)ms（首连\s*(\d+)ms）(?:\s*·\s*出口\s*(.+))?$/,
+    (_, kind, warm, cold, exitIp) =>
+      `${kind === "代理连通" ? "Proksi terhubung" : "Jaringan sistem terhubung"} · Latensi ${warm}ms (koneksi awal ${cold}ms)${exitIp ? ` · IP keluar ${exitIp}` : ""}`,
+  ],
+  [
+    /^(代理连通|系统网络连通)\s*·\s*首连\s*(\d+)ms\s*\(HTTP\s*(\d+)\)(?:\s*·\s*出口\s*(.+))?$/,
+    (_, kind, cold, code, exitIp) =>
+      `${kind === "代理连通" ? "Proksi terhubung" : "Jaringan sistem terhubung"} · Koneksi awal ${cold}ms (HTTP ${code})${exitIp ? ` · IP keluar ${exitIp}` : ""}`,
+  ],
+  [
+    /^(代理不可用|连接失败)(?:\s*·\s*(.+?))?（(?:(.+?)，)?耗时\s*(\d+)\s*ms）$/,
+    (_, kind, extra, reason, ms) =>
+      `${kind === "代理不可用" ? "Proksi tidak tersedia" : "Koneksi gagal"}${extra ? ` · ${tBackend(extra)}` : ""}${reason ? ` (${tBackend(reason)}, ${ms} ms)` : ` (${ms} ms)`}`,
+  ],
   [/^仅账号管理页可以(.+)$/, () => "Aksi ini hanya dapat dilakukan dari halaman utama Manajer Akun"],
   [/^(.+?)\s*·\s*每日$/, (_, p) => `${tBackend(p)} · Harian`],
   [/^(.+?)\s*·\s*每月$/, (_, p) => `${tBackend(p)} · Bulanan`],

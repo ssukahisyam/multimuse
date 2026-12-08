@@ -139,6 +139,11 @@ class OpenExternalUrlArgs {
 }
 
 @InvokeArg
+class GrabBrowserCookiesArgs {
+    var initialUrl: String = ""
+}
+
+@InvokeArg
 class FetchTextArgs {
     var url: String = ""
     var userAgent: String = ""
@@ -929,6 +934,35 @@ class AccountSessionPlugin(private val activity: Activity) : Plugin(activity) {
                 activity.startActivity(intent)
             } catch (t: Throwable) {
                 invoke.reject(t.message ?: AccountSessionLanguage.text("无法打开扫码界面", "Tidak dapat membuka pemindai QR"))
+            }
+        }
+    }
+
+    @Command
+    fun grabBrowserCookies(invoke: Invoke) {
+        val args = runCatching { invoke.parseArgs(GrabBrowserCookiesArgs::class.java) }.getOrNull()
+        val initialUrl = args?.initialUrl ?: ""
+        activity.runOnUiThread {
+            try {
+                CookieGrabberBridge.setCallback { content, cookieCount, domainCount, cancelled, error ->
+                    if (error != null) {
+                        invoke.reject(error)
+                    } else {
+                        val ret = JSObject().apply {
+                            put("content", content ?: "")
+                            put("cookieCount", cookieCount)
+                            put("domainCount", domainCount)
+                            put("cancelled", cancelled)
+                        }
+                        invoke.resolve(ret)
+                    }
+                }
+                val intent = Intent(activity, CookieGrabberActivity::class.java).apply {
+                    putExtra(CookieGrabberBridge.EXTRA_INITIAL_URL, initialUrl)
+                }
+                activity.startActivity(intent)
+            } catch (t: Throwable) {
+                invoke.reject(t.message ?: "Tidak dapat membuka Browser Pengambil Cookie")
             }
         }
     }

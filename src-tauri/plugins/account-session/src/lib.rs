@@ -466,6 +466,34 @@ pub async fn scan_qr_code(app: &AppHandle) -> Result<MobileScanQrResponse, Strin
     .map_err(|e| e.to_string())
 }
 
+#[cfg(mobile)]
+#[derive(Debug, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct MobileGrabCookiesResponse {
+  pub content: String,
+  #[serde(default)]
+  pub cookie_count: usize,
+  #[serde(default)]
+  pub domain_count: usize,
+  pub cancelled: bool,
+}
+
+#[cfg(mobile)]
+pub async fn grab_browser_cookies(
+  app: &AppHandle,
+  initial_url: &str,
+) -> Result<MobileGrabCookiesResponse, String> {
+  let bridge = app.state::<MobileSessionBridge<tauri::Wry>>();
+  bridge
+    .0
+    .run_mobile_plugin_async(
+      "grabBrowserCookies",
+      serde_json::json!({ "initialUrl": initial_url }),
+    )
+    .await
+    .map_err(|e| e.to_string())
+}
+
 #[cfg(target_os = "android")]
 pub async fn download_and_install_apk(
   app: &AppHandle,

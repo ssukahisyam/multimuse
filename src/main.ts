@@ -5045,7 +5045,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
                   }
                 `
             }
-            ${testRes ? `<div id="proxy-test-result" class="proxy-test-box ${testRes.ok ? "ok" : "err"}">${escapeHtml(testRes.message)}</div>` : ""}
+            ${testRes ? `<div id="proxy-test-result" class="proxy-test-box ${testRes.ok ? "ok" : "err"}">${escapeHtml(tBackend(testRes.message))}</div>` : ""}
             <div class="modal-hint">${
               selectedPool
                 ? tHtml("固定节点后该账号优先走所选节点；若全部池节点挂掉则拦截直连。点击「测速查IP」可实时验证命中节点与出口 IP。")
@@ -5074,7 +5074,13 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
           ` : ""}
           ${cookieInfo ? `<div class="cookie-detail-box ${cookieInfo.tone}" title="${escapeHtml(cookieInfo.tooltip)}"><span class="cookie-expiry-dot"></span><span>${escapeHtml(cookieInfo.detailText)}</span></div>` : ""}
           <div class="cookie-import-section">
-            <label class="modal-desc" for="modal-cookie-import-input">${creating ? t("导入 Cookie（可选，支持从 Chrome 等浏览器登录后粘贴）") : t("导入 Cookie（支持从 Chrome 等浏览器登录后粘贴）")}</label>
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;margin-bottom:6px">
+              <label class="modal-desc" style="margin:0" for="modal-cookie-import-input">${creating ? t("导入 Cookie（可选，支持从 Chrome 等浏览器登录后粘贴）") : t("导入 Cookie（支持从 Chrome 等浏览器登录后粘贴）")}</label>
+              <div style="display:flex;gap:6px;flex-wrap:wrap">
+                ${isMobilePlatform(state.platform) ? `<button id="modal-grab-cookie-btn" class="btn mini-test-btn" data-initial-url="${escapeHtml(targetProvider?.entryUrl || "https://muse.ai/")}" type="button" ${saving ? "disabled" : ""}>Ambil Semua Cookie (Browser)</button>` : ""}
+                <button id="modal-cookie-studio-btn" class="btn mini-test-btn" type="button" ${saving ? "disabled" : ""}>Cookie Studio (Web Tool)</button>
+              </div>
+            </div>
             <textarea id="modal-cookie-import-input" class="modal-textarea compact-cookie-textarea" rows="3" placeholder="${tHtml("粘贴 Cookie 请求头（a=1; b=2）、Netscape cookies.txt 或浏览器导出的 JSON 数组...")}" ${saving ? "disabled" : ""}>${escapeHtml(modal.cookieDraft ?? "")}</textarea>
             ${creating ? `
               <div class="modal-hint">${tHtml("留空则创建后手动登录；粘贴 Cookie 后点击「创建并打开」将直接导入并登录。")}</div>
@@ -5560,7 +5566,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
       if (!result) return "";
       if (result.ok) {
         const cls = result.latencyMs < 300 ? "fast" : result.latencyMs <= 1000 ? "medium" : "slow";
-        return `<span class="pool-sub-latency ${cls}" title="${escapeHtml(result.message || `${result.latencyMs}ms`)}">${result.latencyMs}ms</span>`;
+        return `<span class="pool-sub-latency ${cls}" title="${escapeHtml(tBackend(result.message || `${result.latencyMs}ms`))}">${result.latencyMs}ms</span>`;
       }
       const shortErr = /403|451|受限|封锁|拦截/.test(result.message)
         ? t("受限")
@@ -5571,7 +5577,7 @@ function renderModal(state: ManagerSnapshot, provider: ProviderInfo): string {
             : /timeout|超时/i.test(result.message)
               ? t("超时")
               : t("失败");
-      return `<span class="pool-sub-latency err" title="${escapeHtml(result.message)}">${shortErr}</span>`;
+      return `<span class="pool-sub-latency err" title="${escapeHtml(tBackend(result.message))}">${shortErr}</span>`;
     };
 
     const relayPool = ppModal.relayPoolIdDraft
@@ -6924,6 +6930,22 @@ function renderMobileMeTab(state: ManagerSnapshot): string {
             <span class="me-cell-val">${(state.customProviders ?? []).length}</span>
             <span class="me-cell-arrow">›</span>
           </button>
+          <button id="me-grab-cookie-btn" class="me-cell" type="button">
+            <span class="me-cell-icon">${ICON_SYNC}</span>
+            <span class="me-cell-main">
+              <span class="me-cell-label">Browser Pengambil Semua Cookie</span>
+              <span class="me-cell-sub">Login situs apa pun, ambil &amp; salin semua Cookie termasuk HttpOnly</span>
+            </span>
+            <span class="me-cell-arrow">›</span>
+          </button>
+          <button id="me-cookie-studio-btn" class="me-cell" type="button">
+            <span class="me-cell-icon">${ICON_TEMPLATE}</span>
+            <span class="me-cell-main">
+              <span class="me-cell-label">Cookie Studio &amp; Ekstensi</span>
+              <span class="me-cell-sub">Konverter HAR / cURL / JSON &amp; unduh ekstensi resmi Android</span>
+            </span>
+            <span class="me-cell-arrow">›</span>
+          </button>
           <button id="open-prompt-templates-btn" class="me-cell" type="button">
             <span class="me-cell-icon">${ICON_TEMPLATE}</span>
             <span class="me-cell-main">
@@ -7844,8 +7866,12 @@ function renderNativeDirectStageCard(
     `;
     const cookieTabHtml = `
       <div class="cue-token-box">
-        <div class="cue-token-head">
+        <div class="cue-token-head" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px">
           <span>${tHtml("导入 Cookie（支持 Netscape / JSON / Cookie Header）")}</span>
+          <div style="display:flex;gap:6px;flex-wrap:wrap">
+            ${isMobilePlatform(state.platform) ? `<button id="xiaodou-grab-cookie-btn" class="btn mini-test-btn" type="button" ${cueStageBusy ? "disabled" : ""}>Ambil Semua Cookie (Browser)</button>` : ""}
+            <button id="xiaodou-cookie-studio-btn" class="btn mini-test-btn" type="button" ${cueStageBusy ? "disabled" : ""}>Cookie Studio</button>
+          </div>
         </div>
         <textarea id="xiaodou-cookie-input" class="modal-textarea compact-cookie-textarea" rows="3" placeholder="${tHtml("粘贴包含 sessionid / sid_tt 的 Cookie...")}" ${cueStageBusy ? "disabled" : ""}>${escapeHtml(xiaodouCookieDraft)}</textarea>
         <div class="cue-stage-actions">
@@ -12824,6 +12850,27 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
       cueStageError = "";
     });
 
+    document.querySelector("#xiaodou-grab-cookie-btn")?.addEventListener("click", async () => {
+      try {
+        const res = await invoke<{ content: string; cookieCount: number; domainCount: number; cancelled: boolean }>(
+          "grab_browser_cookies",
+          { initialUrl: "https://www.doubao.com/" }
+        );
+        if (!res.cancelled && res.content) {
+          xiaodouCookieDraft = res.content;
+          cueStageError = "";
+          rerenderPreservingScroll();
+        }
+      } catch (err) {
+        cueStageError = tBackend(String(err));
+        rerenderPreservingScroll();
+      }
+    });
+
+    document.querySelector("#xiaodou-cookie-studio-btn")?.addEventListener("click", () => {
+      void invoke("open_external_url", { url: "https://ssukahisyam.github.io/multimuse/" });
+    });
+
     document.querySelector("#xiaodou-import-cookie-btn")?.addEventListener("click", () => {
       const raw = xiaodouCookieDraft.trim();
       if (!raw) {
@@ -13761,6 +13808,33 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
     }
   });
 
+  document.querySelector("#modal-grab-cookie-btn")?.addEventListener("click", async (ev) => {
+    const currentModal = modal;
+    if ((currentModal.kind !== "add" && currentModal.kind !== "rename") || currentModal.saving) return;
+    const btn = ev.currentTarget as HTMLButtonElement;
+    const initialUrl = btn.dataset.initialUrl || "https://muse.ai/";
+    try {
+      const res = await invoke<{ content: string; cookieCount: number; domainCount: number; cancelled: boolean }>(
+        "grab_browser_cookies",
+        { initialUrl }
+      );
+      if (!res.cancelled && res.content && modal === currentModal) {
+        currentModal.cookieDraft = res.content;
+        currentModal.error = undefined;
+        render();
+      }
+    } catch (err) {
+      if (modal === currentModal) {
+        currentModal.error = tBackend(String(err));
+        render();
+      }
+    }
+  });
+
+  document.querySelector("#modal-cookie-studio-btn")?.addEventListener("click", () => {
+    void invoke("open_external_url", { url: "https://ssukahisyam.github.io/multimuse/" });
+  });
+
   document.querySelector("#modal-import-cookie-btn")?.addEventListener("click", async () => {
     const currentModal = modal;
     if (currentModal.kind !== "rename" || currentModal.saving || currentModal.cookieImporting) return;
@@ -14652,6 +14726,12 @@ function bindEvents(state: ManagerSnapshot, provider: ProviderInfo): void {
   });
   document.querySelector("#open-custom-provider-btn")?.addEventListener("click", () => {
     void openCustomProviderModal();
+  });
+  document.querySelector("#me-grab-cookie-btn")?.addEventListener("click", () => {
+    void invoke("grab_browser_cookies", { initialUrl: "https://muse.ai/" }).catch(() => {});
+  });
+  document.querySelector("#me-cookie-studio-btn")?.addEventListener("click", () => {
+    void invoke("open_external_url", { url: "https://ssukahisyam.github.io/multimuse/" });
   });
   document.querySelector("#open-prompt-templates-btn")?.addEventListener("click", () => {
     void openPromptTemplatesModal();

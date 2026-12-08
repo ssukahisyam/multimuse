@@ -1337,6 +1337,15 @@ async fn pull_lan_sync_share(
     .await
 }
 
+#[derive(Debug, Clone, serde::Serialize)]
+#[serde(rename_all = "camelCase")]
+struct GrabCookiesResult {
+  content: String,
+  cookie_count: usize,
+  domain_count: usize,
+  cancelled: bool,
+}
+
 #[tauri::command]
 async fn scan_sync_qr_code(
   app: AppHandle,
@@ -1347,6 +1356,33 @@ async fn scan_sync_qr_code(
     return Err("仅账号管理页可以调用扫码同步".to_string());
   }
   mgr.scan_sync_qr_code(&app).await
+}
+
+#[tauri::command]
+async fn grab_browser_cookies(
+  app: AppHandle,
+  webview: tauri::Webview,
+  initial_url: Option<String>,
+) -> Result<GrabCookiesResult, String> {
+  if webview.label() != "manager" {
+    return Err("Aksi ini hanya dapat dilakukan dari halaman utama Manajer Akun".to_string());
+  }
+  let target = initial_url.unwrap_or_default();
+  #[cfg(mobile)]
+  {
+    let res = platform::mobile::grab_browser_cookies(&app, &target).await?;
+    Ok(GrabCookiesResult {
+      content: res.content,
+      cookie_count: res.cookie_count,
+      domain_count: res.domain_count,
+      cancelled: res.cancelled,
+    })
+  }
+  #[cfg(not(mobile))]
+  {
+    let _ = (&app, &target);
+    Err("Di desktop, gunakan tombol Cookie Studio atau ekstensi browser untuk menyalin Cookie".to_string())
+  }
 }
 
 #[tauri::command]
@@ -2162,6 +2198,7 @@ pub fn run() {
       stop_lan_sync_share,
       pull_lan_sync_share,
       scan_sync_qr_code,
+      grab_browser_cookies,
       test_webdav_sync,
       push_webdav_sync,
       pull_webdav_sync,

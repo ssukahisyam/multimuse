@@ -1,0 +1,26 @@
+{
+  "manifest_version": 3,
+  "name": "MultiMuse Cookie Grabber ( Bahasa Indonesia )",
+  "short_name": "MultiMuse Cookie",
+  "version": "1.0.0",
+  "description": "Ambil semua Cookie (termasuk HttpOnly & multi-domain) sekali ketuk untuk MultiMuse di Android (Mise/Kiwi/Lemur) & PC tanpa iklan.",
+  "permissions": [
+    "cookies",
+    "tabs",
+    "activeTab",
+    "clipboardWrite"
+  ],
+  "host_permissions": [
+    "<all_urls>"
+  ],
+  "action": {
+    "default_title": "MultiMuse Cookie Grabber",
+    "default_popup": "popup.html",
+    "default_icon": {
+      "128": "icon128.png"
+    }
+  },
+  "icons": {
+    "128": "icon128.png"
+  }
+}

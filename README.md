@@ -124,11 +124,17 @@ function main(config) {
 
 Setelah diaktifkan, pilih node berbeda pada grup `Akun-1` s/d `Akun-5`, lalu masukkan `http://127.0.0.1:17891` s/d `http://127.0.0.1:17895` di **Pengaturan Akun → Proksi khusus**.
 
-### 3. Impor Cookie (Solusi Masuk Google OAuth)
+### 3. Ambil & Impor Semua Cookie di Android, iOS, dan PC (MultiMuse Cookie Studio)
 
-- Ekspor Cookie menggunakan ekstensi Chrome **Get cookies.txt LOCALLY** (format Netscape `cookies.txt`, JSON array, atau header `Cookie:`).
-- Untuk **Muse · Meta**, disarankan mengekspor Cookie `muse.ai` + `meta.com` sekaligus agar alamat email akun terdeteksi otomatis.
-- Tempel di **+ Tambah Akun → Impor Cookie** lalu klik **Buat dan Buka**.
+MultiMuse dilengkapi **2 alat resmi** untuk mengambil dan mengonversi **seluruh Cookie (termasuk `HttpOnly` & multi-domain)**:
+
+1. **Browser Pengambil Semua Cookie Bawaan Aplikasi (Android & iOS — v0.5.2+)**:
+   - Buka **+ Tambah Akun → Ambil Semua Cookie (Browser)** (atau tab **Saya → Browser Pengambil Semua Cookie**).
+   - Login ke situs tujuan (bisa membuka beberapa situs sekaligus seperti `muse.ai` dan `accountscenter.meta.com`), lalu ketuk **Pakai Semua Cookie** atau **Salin Semua JSON**.
+2. **MultiMuse Cookie Studio — Web Tool & Ekstensi Resmi Tanpa Iklan**:
+   - Buka langsung di browser HP Android / iPhone / PC: **[https://ssukahisyam.github.io/multimuse/](https://ssukahisyam.github.io/multimuse/)**
+   - **Ekstrak & Konversi Semua Format**: Mendukung file **`.har`** (dari aplikasi gratis *Stream* di iOS / Safari / DevTools), backup **Hotcleaner v2**, **Cookie-Editor JSON**, **Netscape `cookies.txt`**, perintah **`cURL`**, maupun **Raw HTTP Header**.
+   - **Ekstensi Resmi `multimuse-cookie-grabber.zip` (Android Mise/Lemur/Kiwi & PC Chrome/Edge)**: Tersedia untuk diunduh langsung di halaman Cookie Studio guna menyalin seluruh Cookie (`HttpOnly` & domain terkait) dalam 1 klik untuk situs Google OAuth tanpa iklan.
 
 ---
 
